@@ -4,3 +4,4 @@ build/
 *.hex
 *.map
 .cache/
+*:Zone.Identifier
