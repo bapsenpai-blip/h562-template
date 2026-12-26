@@ -1,0 +1,6 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "WeAct_STM32H5xxVxT6_CoreBoard")(type "KiCad")(uri "${KIPRJMOD}/footprints/WeAct_STM32H5xxVxT6_CoreBoard.pretty")(options "")(descr "WeAct Studio STM32H562VGT6 100-Pin CoreBoard"))
+  (lib (name "GY-601N1")(type "KiCad")(uri "${KIPRJMOD}/footprints/GY-601N1.pretty")(options "")(descr "GY-601N1 ICM-45686 6-Axis IMU breakout"))
+  (lib (name "BMP388_CJMCU-390")(type "KiCad")(uri "${KIPRJMOD}/footprints/BMP388_CJMCU-390.pretty")(options "")(descr "BMP388 / CJMCU-390 Barometer breakout"))
+)

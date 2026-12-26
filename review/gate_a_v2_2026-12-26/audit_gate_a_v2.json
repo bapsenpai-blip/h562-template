@@ -1,0 +1,35 @@
+{
+ "summary": {
+  "board": "/tmp/fc-work/MachCanhBang.kicad_pcb",
+  "kicad": "10.0.9",
+  "counts": {
+   "tracks": 0,
+   "arcs": 0,
+   "vias": 0,
+   "signal_vias": 0,
+   "teardrops": 0,
+   "zones": 0
+  },
+  "findings": {
+   "acute_angle": 0,
+   "off_45": 0,
+   "micro_segment": 0,
+   "dangling": 0,
+   "silk_text_small": 0,
+   "silk_text_upside_down": 0,
+   "track_between_pads": 0,
+   "courtyard_tight": 0,
+   "corner_90": 0,
+   "collinear_unmerged": 0,
+   "pad_entry_off_center": 0,
+   "pad_entry_oblique": 0,
+   "signal_via_no_return": 0,
+   "net_many_widths": 0,
+   "zone_islands_kept": 0,
+   "t_junction": 0,
+   "gnd_zone_smd_solid": 0
+  },
+  "zones": []
+ },
+ "items": {}
+}

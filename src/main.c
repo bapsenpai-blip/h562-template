@@ -176,7 +176,7 @@ int main(void)
             imu.recovery_stage++;
         }
         if(imu.recovery_stage == 1){
-            icm45686_recover_stage_1(&imu);
+            icm45686_recovery_stage_1(&imu);
         }
         attitude.roll  = Mahony_GetRoll(&mahony);
         attitude.pitch = Mahony_GetPitch(&mahony);

@@ -2549,6 +2549,160 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Diode:SMAJ5.0A"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SMAJ5.0A"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Diode_SMD:D_SMA"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=75e32973-b177-4ee3-a0ff-cedaf1abdb93&filename=smaj-datasheet"
+				(at -1.27 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "400W unidirectional Transient Voltage Suppressor, 5.0Vr, SMA(DO-214AC)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "unidirectional diode TVS voltage suppressor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "D*SMA*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SMAJ5.0A_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy -1.27 1.27) (xy -1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SMAJ5.0A_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "A1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "GY-601N1:GY-601N1"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -2872,6 +3026,105 @@
 								(size 1.27 1.27)
 							)
 						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Mechanical:MountingHole"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "H"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MountingHole"
+				(at 0 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Mounting Hole without connection"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "MountingHole_0_1"
+				(circle
+					(center 0 0)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
 					)
 				)
 			)
@@ -5235,7 +5488,7 @@
 	)
 	(text "1. NGUỒN\n - Pin LiPo 2S-6S, giắc XT60. ESC lấy điện trực tiếp từ pin.\n - Mạch bay: WeAct Buck TPS54560 đặt 5V -> J1.\n   ĐO 5V BẰNG ĐỒNG HỒ TRƯỚC KHI CẮM (WeAct chịu tối đa 6V).\n - Hàn tụ 100-220uF/50V sát chân IN của module buck.\n - Servo: Matek Servo PDB, Vx 5-6V (7.4-8V chỉ cho servo HV).\n - +5V thực tế ~4.6V (sau SS34). +3V3 từ LDO trên WeAct.\n - GND chung về cực âm pin. J4 chân 2 = NC (bỏ BEC của ESC).\n2. ĐO LƯỜNG (ADC1)\n - VBAT: PC0, chia 11 (10k/1k), đo tối đa ~36V.\n - CURR: PC1, cảm biến dòng ngoài 0-3.3V (tùy chọn).\n - Vx servo: PC3, chia 3 (20k/10k), đo tối đa 8.4V.\n3. GÁN CHÂN\n - TIM1 CH1-4: S1-S4 = PE9, PE11, PE13, PE14\n - TIM3 CH1-3: ESC PC6, AUX1 PC7, AUX2 PB0 (chung tần số)\n - SPI1 IMU: PA4 CS, PA5 SCK, PA6 MISO, PA7 MOSI; INT PC4/PC5\n - I2C1: BMP388 (0x76) | I2C4: compass GPS + airspeed\n - USART2 GPS | USART3 Telem | UART4 RC RX | UART7 Aux\n - LED1-4: PB4, PB5, PD7, PB3 | Buzzer: PE10\n4. CHÂN WEACT ĐÃ DÙNG SẴN - KHÔNG NỐI\n - PA9/PA10 UART debug, PA13/PA14 SWD, PA11/PA12 USB\n - PC8-PC12, PD2, PD4: thẻ SD | PB2: LED | PC13: nút\n5. LƯU Ý\n - PB3/PB4 là chân JTAG: CubeMX đặt Debug = Serial Wire.\n - GY-601N1 chạy SPI, hàng UART bên phải để trống.\n - Thứ tự chân J5 (GPS) phải khớp với module GPS thực tế."
 		(exclude_from_sim no)
-		(at 325.12 24.13 0)
+		(at 328.676 24.384 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5375,6 +5628,18 @@
 			(justify left bottom)
 		)
 		(uuid "a2ffb488-04d8-479a-a73c-59976ddc7421")
+	)
+	(text "MOUNTING HOLES (4x M3)"
+		(exclude_from_sim no)
+		(at 356.87 182.88 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "b69281fc-068b-44af-a0ec-e23718fcb930")
 	)
 	(text "RC RX: CRSF/SBUS (UART4)"
 		(exclude_from_sim no)
@@ -5952,7 +6217,7 @@
 		)
 		(uuid "1622cf4c-7ba1-41b6-b862-ac40434aae4f")
 	)
-	(label "USART2_RX"
+	(label "I2C4_SCL"
 		(at 182.88 256.54 180)
 		(effects
 			(font
@@ -6002,7 +6267,7 @@
 		)
 		(uuid "1d53163d-c8d2-4c0d-ab13-286e65c7559a")
 	)
-	(label "I2C4_SDA"
+	(label "GND"
 		(at 182.88 261.62 180)
 		(effects
 			(font
@@ -6252,7 +6517,7 @@
 		)
 		(uuid "48d22f7f-7ef5-40ea-9a3c-411cab2237d2")
 	)
-	(label "USART2_TX"
+	(label "USART2_RX"
 		(at 182.88 254 180)
 		(effects
 			(font
@@ -6422,7 +6687,7 @@
 		)
 		(uuid "67d2c569-e3ae-480a-bda9-726cc90138e9")
 	)
-	(label "I2C4_SCL"
+	(label "I2C4_SDA"
 		(at 182.88 259.08 180)
 		(effects
 			(font
@@ -6902,7 +7167,7 @@
 		)
 		(uuid "b052176e-ae08-4ad0-a7e0-2ec6ad776a30")
 	)
-	(label "VIN_5V"
+	(label "VIN_F"
 		(at 212.09 34.29 180)
 		(effects
 			(font
@@ -7422,7 +7687,7 @@
 		)
 		(uuid "f5a48955-fd05-45e4-9de1-92c6dee4dc9f")
 	)
-	(label "GND"
+	(label "USART2_TX"
 		(at 182.88 251.46 180)
 		(effects
 			(font
@@ -7744,6 +8009,80 @@
 			(project "MachCanhBang"
 				(path "/ad77d02e-89a0-41ac-ba73-f28e63bcf61c"
 					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 382.27 190.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "21de63f8-9608-4c49-b460-c9f4ca53631d")
+		(property "Reference" "H3"
+			(at 382.27 186.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_3.2mm_M3"
+			(at 382.27 194.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+			(at 382.27 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 382.27 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "M3 Corner Mounting Hole"
+			(at 382.27 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "MachCanhBang"
+				(path "/ad77d02e-89a0-41ac-ba73-f28e63bcf61c"
+					(reference "H3")
 					(unit 1)
 				)
 			)
@@ -8543,7 +8882,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_PicoBlade_53047-0410_1x04_P1.25mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical"
 			(at 269.24 218.44 0)
 			(hide yes)
 			(show_name no)
@@ -8829,6 +9168,80 @@
 			(project "MachCanhBang"
 				(path "/ad77d02e-89a0-41ac-ba73-f28e63bcf61c"
 					(reference "R12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 369.57 190.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "45045564-cc41-4589-a51c-4ea62b8c6f39")
+		(property "Reference" "H2"
+			(at 369.57 186.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_3.2mm_M3"
+			(at 369.57 194.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+			(at 369.57 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 369.57 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "M3 Corner Mounting Hole"
+			(at 369.57 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "MachCanhBang"
+				(path "/ad77d02e-89a0-41ac-ba73-f28e63bcf61c"
+					(reference "H2")
 					(unit 1)
 				)
 			)
@@ -9335,7 +9748,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:D_TVS")
+		(lib_id "Diode:SMAJ5.0A")
 		(at 215.9 34.29 0)
 		(unit 1)
 		(body_style 1)
@@ -9998,6 +10411,80 @@
 			(project "MachCanhBang"
 				(path "/ad77d02e-89a0-41ac-ba73-f28e63bcf61c"
 					(reference "R11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 356.87 190.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "98106edc-6ec9-4a81-9e74-dd7f7b4fbe88")
+		(property "Reference" "H1"
+			(at 356.87 186.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_3.2mm_M3"
+			(at 356.87 194.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+			(at 356.87 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 356.87 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "M3 Corner Mounting Hole"
+			(at 356.87 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "MachCanhBang"
+				(path "/ad77d02e-89a0-41ac-ba73-f28e63bcf61c"
+					(reference "H1")
 					(unit 1)
 				)
 			)
@@ -11546,6 +12033,80 @@
 			(project "MachCanhBang"
 				(path "/ad77d02e-89a0-41ac-ba73-f28e63bcf61c"
 					(reference "J11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 394.97 190.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ca4f644c-9a62-4eeb-9ee8-f6ba5d08a3e1")
+		(property "Reference" "H4"
+			(at 394.97 186.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_3.2mm_M3"
+			(at 394.97 194.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+			(at 394.97 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 394.97 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "M3 Corner Mounting Hole"
+			(at 394.97 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "MachCanhBang"
+				(path "/ad77d02e-89a0-41ac-ba73-f28e63bcf61c"
+					(reference "H4")
 					(unit 1)
 				)
 			)

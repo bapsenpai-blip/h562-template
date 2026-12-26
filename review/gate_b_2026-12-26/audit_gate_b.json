@@ -1,0 +1,137 @@
+{
+ "summary": {
+  "board": "/tmp/fc-fresh-verify/MachCanhBang.kicad_pcb",
+  "kicad": "10.0.9",
+  "counts": {
+   "tracks": 491,
+   "arcs": 0,
+   "vias": 213,
+   "signal_vias": 48,
+   "teardrops": 0,
+   "zones": 4
+  },
+  "findings": {
+   "acute_angle": 0,
+   "off_45": 0,
+   "micro_segment": 0,
+   "dangling": 0,
+   "silk_text_small": 0,
+   "silk_text_upside_down": 0,
+   "track_between_pads": 0,
+   "courtyard_tight": 0,
+   "corner_90": 4,
+   "collinear_unmerged": 0,
+   "pad_entry_off_center": 0,
+   "pad_entry_oblique": 0,
+   "signal_via_no_return": 4,
+   "net_many_widths": 0,
+   "zone_islands_kept": 0,
+   "t_junction": 0,
+   "gnd_zone_smd_solid": 0
+  },
+  "zones": [
+   {
+    "net": "/GND",
+    "layers": [
+     "B.Cu"
+    ],
+    "pad_connection": "Thermal",
+    "island_removal": "Always"
+   },
+   {
+    "net": "/GND",
+    "layers": [
+     "In1.Cu"
+    ],
+    "pad_connection": "Thermal",
+    "island_removal": "Always"
+   },
+   {
+    "net": "/+3V3",
+    "layers": [
+     "In2.Cu"
+    ],
+    "pad_connection": "Thermal",
+    "island_removal": "Always"
+   },
+   {
+    "net": "/+5V",
+    "layers": [
+     "In2.Cu"
+    ],
+    "pad_connection": "Thermal",
+    "island_removal": "Always"
+   }
+  ]
+ },
+ "items": {
+  "corner_90": [
+   {
+    "net": "/PWM_S1",
+    "layer": "F.Cu",
+    "at": [
+     178.812,
+     80.688
+    ],
+    "angle": 90.0
+   },
+   {
+    "net": "/PWM_S3",
+    "layer": "F.Cu",
+    "at": [
+     178.732,
+     85.767
+    ],
+    "angle": 90.0
+   },
+   {
+    "net": "/PWM_S2",
+    "layer": "F.Cu",
+    "at": [
+     178.773,
+     83.227
+    ],
+    "angle": 90.0
+   },
+   {
+    "net": "/PWM_S4",
+    "layer": "F.Cu",
+    "at": [
+     178.933,
+     88.933
+    ],
+    "angle": 90.0
+   }
+  ],
+  "signal_via_no_return": [
+   {
+    "net": "/PWM_AUX2",
+    "at": [
+     167.75,
+     71.75
+    ]
+   },
+   {
+    "net": "/PWM_S1",
+    "at": [
+     178.75,
+     71.75
+    ]
+   },
+   {
+    "net": "/LED1",
+    "at": [
+     170.5,
+     86.25
+    ]
+   },
+   {
+    "net": "/PWM_S2",
+    "at": [
+     116.25,
+     100.0
+    ]
+   }
+  ]
+ }
+}

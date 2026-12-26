@@ -9,5 +9,7 @@
         "--header-insertion=never"
     ],
 
-    "files.associations": { "*.h": "c" }
+    "files.associations": {
+        "*.h": "c"
+    }
 }
