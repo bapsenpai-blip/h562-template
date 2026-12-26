@@ -308,7 +308,7 @@ def build_board(work_dir, hide_u2_3d=False, out_name=None):
     tb.SetTitle("MachCanhBang - Fixed-Wing Autopilot Carrier Board")
     tb.SetRevision("REV A")
     tb.SetDate("2026-12-26")
-    tb.SetComment(0, "4-Layer JLCPCB (Sig / GND / PWR-Sig / Sig), 86x80mm")
+    tb.SetComment(0, "4-Layer JLCPCB (Sig+Pwr / GND / GND / Sig+Pwr), 86x80mm")
     tb.SetComment(1, "MCU: WeAct STM32H562 (8.5mm sockets) | IMU+Baro nested under MCU")
 
     add_rounded_rect_outline(board, BW, BH, CORNER_R)

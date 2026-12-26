@@ -165,7 +165,9 @@ def add_gnd_stitching_vias(board):
     y = 9.0
     while y <= BH - 9.0:
         candidates.append((1.2, y))
-        candidates.append((BW - 1.2, y))
+        # Skip right-edge stitching vias behind J3/J4 silkscreen labels (Y=14..49) so labels stay crisp!
+        if not (14.0 <= y <= 49.5):
+            candidates.append((BW - 1.2, y))
         y += step
 
     # 2. Internal GND stitching grid in open areas (around cavity & under U1/U3, ~10 mm pitch)
@@ -216,37 +218,14 @@ def apply_s5(board):
     for z in old_zones:
         board.Remove(z)
 
-    # 1. In1.Cu: 100% solid unbroken GND plane
+    # 1. In1.Cu: 100% solid unbroken GND plane (0.21 mm beneath F.Cu signals!)
     board_poly = rounded_rect_pts(BW, BH, CORNER_R, inset=0.35)
     add_zone(board, "GND", pcbnew.In1_Cu, board_poly, "GND_IN1", priority=0,
              clearance=0.25, thermal_gap=0.25, thermal_bridge=0.35)
 
-    # 2. In2.Cu: Clean non-overlapping +3V3 and +5V power planes
-    #    +3V3: center rectangle covering U2.L41/L42/S8, U1.1/C1, U3.1/U3.6/C2, R16/R17 via, R14/R15/R21 feed via
-    p3v3_poly = [
-        (16.0, 10.2),
-        (54.6, 10.2),
-        (54.6, 68.5),
-        (16.0, 68.5),
-    ]
-    add_zone(board, "+3V3", pcbnew.In2_Cu, p3v3_poly, "PWR_3V3_IN2", priority=1,
-             clearance=0.25, thermal_gap=0.25, thermal_bridge=0.35)
-
-    #    +5V: contiguous U-shape wrapping left comms edge (J5..J9), bottom bridge (below U2.NPTH & clear of H3),
-    #         and right power/MCU/buzzer/LED rail (U2.R41/R42, D1, C3, C4, J11.1, R19.1)
-    p5v_poly = [
-        (3.5, 15.0),
-        (14.5, 15.0),
-        (14.5, 73.6),
-        (55.6, 73.6),
-        (55.6, 10.0),
-        (74.5, 10.0),
-        (74.5, 78.2),
-        (7.5, 78.2),
-        (7.5, 71.5),
-        (3.5, 71.5),
-    ]
-    add_zone(board, "+5V", pcbnew.In2_Cu, p5v_poly, "PWR_5V_IN2", priority=1,
+    # 2. In2.Cu: 100% solid unbroken GND plane (0.21 mm above B.Cu signals — zero splits,
+    #    solid GND reference for IMU_MOSI/MISO, B.Cu PWM/I2C/UART/ADC, symmetric stackup!)
+    add_zone(board, "GND", pcbnew.In2_Cu, board_poly, "GND_IN2", priority=0,
              clearance=0.25, thermal_gap=0.25, thermal_bridge=0.35)
 
     # 3. B.Cu: Secondary GND pour (copper symmetry + EMI shield)

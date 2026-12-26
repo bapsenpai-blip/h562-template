@@ -195,13 +195,14 @@ def polish_silkscreen(board):
     ]:
         add_text(board, label, 84.1, py, size=0.85, thick=0.15)
 
-    # J4 ESC pinout along right edge
-    for label, py in [("ES", 42.50), ("NC", 45.04), ("G", 47.58)]:
-        add_text(board, label, 84.1, py, size=0.85, thick=0.15)
+    # J4 ESC pinout along right edge ("ESC" at 0.80 mm height fits cleanly between J4 pads and board edge!)
+    add_text(board, "ESC", 84.15, 42.50, size=0.80, thick=0.15)
+    for label, py in [("NC", 45.04), ("G", 47.58)]:
+        add_text(board, label, 84.15, py, size=0.85, thick=0.15)
 
     # --- Bottom Silkscreen Summary & Connector Pinout Reference ---
     add_text(board, "MachCanhBang Fixed-Wing FC  REV A  2026-12-26", 43.0, 3.0, size=1.0, thick=0.15, layer=pcbnew.B_SilkS)
-    add_text(board, "4-Layer: Sig / GND / +5V+3V3 / Sig+GND", 43.0, 5.2, size=0.85, thick=0.15, layer=pcbnew.B_SilkS)
+    add_text(board, "4-Layer: Sig+Pwr / GND / GND / Sig+Pwr", 43.0, 5.2, size=0.85, thick=0.15, layer=pcbnew.B_SilkS)
     add_text(board, "U2: 8.5mm Female Headers | U1 IMU + U3 Baro Under MCU", 43.0, 76.5, size=0.85, thick=0.15, layer=pcbnew.B_SilkS)
     add_text(board, "J5 GPS/MAG (Pixhawk): 1:5V 2:TX 3:RX 4:SCL 5:SDA 6:G", 43.0, 74.3, size=0.85, thick=0.15, layer=pcbnew.B_SilkS)
 

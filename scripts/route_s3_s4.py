@@ -240,7 +240,9 @@ def route_s3_critical(board):
     add_via(board, "GND", 73.1, 58.3, 0.3, 0.6, locked=True)
     add_via(board, "GND", 73.1, 59.7, 0.3, 0.6, locked=True)
 
-    # +5V: D1.1 -> C3.1 (0.8 mm) and D1.1 -> +5V vias -> C4.1 (0.5 mm neck-down into 0603)
+    # +5V: D1.1 -> C3.1 (0.8 mm), D1.1 -> C4.1 (0.5 mm), D1.1 -> U2.R41/R42 (0.8 mm),
+    #      and via (64.0, 65.0) -> B.Cu 0.8 mm trunk along Y=74.2 & X=8.8 -> J8.1..J7.1!
+    #      (With Sig+Pwr / GND / GND / Sig+Pwr stackup, In1.Cu & In2.Cu are both 100% solid GND!)
     dx_c3 = abs(d1_1[0] - c3_1[0])
     add_poly(board, "+5V", F, 0.8, [
         d1_1,
@@ -248,20 +250,38 @@ def route_s3_critical(board):
         (c3_1[0], 49.5 - dx_c3),
         c3_1,
     ], locked=True, chamfer=0)
-    add_via(board, "+5V", 67.0, 49.5, 0.3, 0.6, locked=True)
 
-    # Clean junction at (65.0, 53.5) with explicit split (no T-junction!)
-    add_poly(board, "+5V", F, 0.8, [d1_1, (65.0, 53.5)], locked=True, chamfer=0)
-    add_poly(board, "+5V", F, 0.8, [(65.0, 53.5), (65.0, 50.8)], locked=True, chamfer=0)
-    add_poly(board, "+5V", F, 0.8, [(65.0, 53.5), (65.0, 55.7)], locked=True, chamfer=0)
-    add_via(board, "+5V", 65.0, 50.8, 0.3, 0.6, locked=True)
-    add_via(board, "+5V", 65.0, 55.7, 0.3, 0.6, locked=True)
+    # Clean chamfered elbow D1.1 -> (65.0, 53.5) -> (65.0, 55.7) (0 corner_90!)
+    add_poly(board, "+5V", F, 0.8, [d1_1, (65.0, 53.5), (65.0, 55.7)], locked=True, chamfer=0.6)
     # Neck down to 0.5 mm into C4.1 (vertical entry from below)
     add_poly(board, "+5V", F, 0.5, [
         (65.0, 55.7),
         (63.5, 55.7),
         c4_1,
     ], locked=True, chamfer=0.45)
+
+    # Main 0.8 mm +5V trunk: (65.0, 55.7) -> (64.0, 56.7) -> (64.0, 63.63) -> U2.R41 -> U2.R42 (F.Cu)
+    u2_r41 = pad_xy(board, "U2.R41")
+    u2_r42 = pad_xy(board, "U2.R42")
+    add_poly(board, "+5V", F, 0.8, [
+        (65.0, 55.7),
+        (64.0, 56.7),
+        (64.0, u2_r41[1]),
+    ], locked=True, chamfer=0)
+    add_poly(board, "+5V", F, 0.8, [
+        (64.0, u2_r41[1]),
+        u2_r41,
+        u2_r42,
+    ], locked=True, chamfer=0)
+    # Drop dual low-impedance +5V vias from (64.0, 63.63) to B.Cu 0.8 mm trunk feeding left comms edge (J8..J7)
+    add_poly(board, "+5V", F, 0.8, [(64.0, u2_r41[1]), (64.0, 65.5)], locked=True, chamfer=0)
+    add_via(board, "+5V", 64.0, 65.5, 0.3, 0.6, locked=True)
+    add_poly(board, "+5V", B, 0.8, [
+        (64.0, 65.5),
+        (64.0, 74.2),
+        (8.8, 74.2),
+        (8.8, pad_xy(board, "J8.1")[1]),
+    ], locked=True, chamfer=1.2)
 
     # Dedicated low-inductance GND vias at C3.2 and C4.2
     add_poly(board, "GND", F, 0.8, [c3_2, (73.1, 46.0)], locked=True, chamfer=0)
@@ -270,13 +290,26 @@ def route_s3_critical(board):
     add_via(board, "GND", 63.5, 51.2, 0.3, 0.5, locked=True)
 
     # --------------------------------------------------------------------------
-    # 2. +5V SMD CONNECTOR POWER VIAS (0.5 mm, straight right from JST-GH pins)
+    # 2. +5V SMD CONNECTOR POWER BUS (X=8.8 B.Cu 0.8 mm trunk -> 0.5 mm spurs to J*.1 vias)
+    #    Segmented at each connector Y so 0 T-junctions!
     # --------------------------------------------------------------------------
-    for ref in ("J7", "J9", "J5", "J6", "J8"):
+    jst_refs = ("J8", "J6", "J5", "J9", "J7")  # bottom-to-top
+    jst_ys = [pad_xy(board, f"{ref}.1")[1] for ref in jst_refs]
+    for idx, ref in enumerate(jst_refs):
         p5 = pad_xy(board, f"{ref}.1")
-        vx, vy = p5[0] + 2.0, p5[1]
+        vx, vy = p5[0] + 2.0, p5[1]  # X=10.45
         add_poly(board, "+5V", F, 0.5, [p5, (vx, vy)], locked=True, chamfer=0)
         add_via(board, "+5V", vx, vy, 0.3, 0.55, locked=True)
+        # B.Cu spur from X=8.8 trunk to via at X=10.45 (stop 0.6 mm short of J7.1 for chamfered elbow!)
+        if idx < len(jst_refs) - 2:
+            add_poly(board, "+5V", B, 0.8, [(8.8, vy), (8.8, jst_ys[idx + 1])], locked=True, chamfer=0)
+            add_poly(board, "+5V", B, 0.5, [(8.8, vy), (vx, vy)], locked=True, chamfer=0)
+        elif idx == len(jst_refs) - 2:
+            add_poly(board, "+5V", B, 0.8, [(8.8, vy), (8.8, jst_ys[idx + 1] + 0.6)], locked=True, chamfer=0)
+            add_poly(board, "+5V", B, 0.5, [(8.8, vy), (vx, vy)], locked=True, chamfer=0)
+        else:
+            # Topmost J7.1: chamfered 45-deg elbow from trunk directly into J7.1 via (0 corner_90!)
+            add_poly(board, "+5V", B, 0.5, [(8.8, vy + 0.6), (8.8 + 0.6, vy), (vx, vy)], locked=True, chamfer=0)
 
         gpin = "6" if ref == "J5" else "4"
         pg = pad_xy(board, f"{ref}.{gpin}")
@@ -284,24 +317,77 @@ def route_s3_critical(board):
         add_poly(board, "GND", F, 0.4, [pg, (gvx, gvy)], locked=True, chamfer=0)
         add_via(board, "GND", gvx, gvy, 0.3, 0.55, locked=True)
 
-    # R19.1 (+5V power LED resistor) -> drop directly to +5V via into In2.Cu +5V plane!
-    # (Leaves Y=12.6 on F.Cu completely clear for +3V3 to reach R21.1 without crossing!)
+    # R19.1 (+5V power LED) <- J11.1 (Buzzer +5V) on B.Cu (0.5 mm, axial vertical entry into square pin-1 pad J11.1!)
     r19_1 = pad_xy(board, "R19.1")  # (63.5, 9.83)
+    j11_1 = pad_xy(board, "J11.1")  # (64.5, 16.50)
     add_poly(board, "+5V", F, 0.5, [r19_1, (r19_1[0], 11.3)], locked=True, chamfer=0)
     add_via(board, "+5V", r19_1[0], 11.3, 0.3, 0.55, locked=True)
+    add_poly(board, "+5V", B, 0.5, [
+        (r19_1[0], 11.3),
+        (r19_1[0], 13.8),
+        (j11_1[0], 14.8),
+        j11_1,
+    ], locked=True, chamfer=0)
 
     # --------------------------------------------------------------------------
-    # 3. +3V3 DECOUPLING (SUPPLY THROUGH CAP PAD TO IC PIN) + PULL-UP +3V3 FEEDS
-    #    All +3V3 tracks = 0.4 mm (single uniform width!)
+    # 3. +3V3 FULL POWER TREE (0.4 mm UNIFORM WIDTH — ~10 mA TOTAL LOAD!)
+    #    Source U2.L42/L41/S8 -> F.Cu to R16/R17 & C2/U3.1/U3.6,
+    #    and B.Cu spine up wide-open cavity center X=36.5 -> C1/U1.1 & R14/R15/R21!
     # --------------------------------------------------------------------------
-    # IMU C1.1 (30.6, 15.28) -> U1.1 (33.88, 13.61, square pin-1 pad: axial horizontal entry!)
+    u2_l42 = pad_xy(board, "U2.L42")
+    u2_l41 = pad_xy(board, "U2.L41")
+    u2_s8 = pad_xy(board, "U2.S8")
+    add_poly(board, "+3V3", F, 0.4, [u2_l42, u2_l41, u2_s8], locked=True, chamfer=0)
+
+    # I2C4 pull-ups R16.2 / R17.2 (+3V3) -> directly to U2.L42 on F.Cu (0 vias!)
+    r16_2 = pad_xy(board, "R16.2")
+    r17_2 = pad_xy(board, "R17.2")
+    add_poly(board, "+3V3", F, 0.4, [r17_2, (19.9, r17_2[1]), (19.9, r16_2[1])], locked=True, chamfer=0.4)
+    add_poly(board, "+3V3", F, 0.4, [r16_2, (19.9, r16_2[1])], locked=True, chamfer=0)
+    dy_l42 = r16_2[1] - u2_l42[1]  # 0.87 mm
+    add_poly(board, "+3V3", F, 0.4, [
+        (19.9, r16_2[1]),
+        (21.4, r16_2[1]),
+        (21.4 + dy_l42, u2_l42[1]),
+        u2_l42,
+    ], locked=True, chamfer=0)
+
+    # Baro C2.1 -> U3.1 -> U3.6 on F.Cu, fed directly from U2.S8 along Y=66.5 (0 vias!)
+    c2_1 = pad_xy(board, "C2.1")
+    c2_2 = pad_xy(board, "C2.2")
+    u3_1 = pad_xy(board, "U3.1")
+    u3_6 = pad_xy(board, "U3.6")
+    # U2.S8 -> (31.34, 66.5) -> (52.8, 66.5) -> (52.8, 55.4) -> C2.1 (split cleanly at (52.8, 55.4)!)
+    add_poly(board, "+3V3", F, 0.4, [
+        u2_s8,
+        (u2_s8[0], 66.5),
+        (c2_1[0], 66.5),
+        (c2_1[0], 55.4),
+    ], locked=True, chamfer=1.0)
+    add_poly(board, "+3V3", F, 0.4, [(c2_1[0], 55.4), c2_1], locked=True, chamfer=0)
+    dy2 = 55.4 - u3_1[1]  # 1.28
+    add_poly(board, "+3V3", F, 0.4, [
+        (c2_1[0], 55.4),
+        (c2_1[0] - 0.6, 55.4),
+        (c2_1[0] - 0.6 - dy2, u3_1[1]),
+        u3_1,
+    ], locked=True, chamfer=0)
+    # U3.1 -> U3.6 (CSB tie-high) along X=47.2 on F.Cu (1.7 mm right of BARO_INT X=45.5, 2.3 mm left of U3 pads!)
+    add_poly(board, "+3V3", F, 0.4, [
+        u3_1,
+        (47.2, u3_1[1]),
+        (47.2, u3_6[1]),
+        u3_6,
+    ], locked=True, chamfer=0.8)
+    add_poly(board, "GND", F, 0.4, [c2_2, (c2_2[0], 51.3)], locked=True, chamfer=0)
+    add_via(board, "GND", c2_2[0], 51.3, 0.3, 0.55, locked=True)
+
+    # IMU C1.1 -> U1.1 on F.Cu, fed via B.Cu spine up cavity center X=36.5 from U2.S8!
     c1_1 = pad_xy(board, "C1.1")
     c1_2 = pad_xy(board, "C1.2")
     u1_1 = pad_xy(board, "U1.1")
     add_poly(board, "+3V3", F, 0.4, [(c1_1[0], 16.7), c1_1], locked=True, chamfer=0)
     add_via(board, "+3V3", c1_1[0], 16.7, 0.3, 0.55, locked=True)
-    # Leave C1.1 horizontally right (0.62 mm -> outside C1.1 pad edge 0.475 mm),
-    # 45 deg up-right (1.67 mm), then horizontal stub (0.99 mm -> outside U1.1 pad edge 0.85 mm) into U1.1!
     dy1 = c1_1[1] - u1_1[1]  # 1.67
     add_poly(board, "+3V3", F, 0.4, [
         c1_1,
@@ -312,31 +398,30 @@ def route_s3_critical(board):
     add_poly(board, "GND", F, 0.4, [c1_2, (c1_2[0], 12.2)], locked=True, chamfer=0)
     add_via(board, "GND", c1_2[0], 12.2, 0.3, 0.55, locked=True)
 
-    # Baro C2.1 (52.8, 54.28) -> U3.1 (49.5, 54.12, square pin-1 pad: axial horizontal entry!)
-    c2_1 = pad_xy(board, "C2.1")
-    c2_2 = pad_xy(board, "C2.2")
-    u3_1 = pad_xy(board, "U3.1")
-    add_poly(board, "+3V3", F, 0.4, [(c2_1[0], 55.8), c2_1], locked=True, chamfer=0)
-    add_via(board, "+3V3", c2_1[0], 55.8, 0.3, 0.55, locked=True)
-    # Leave C2.1 straight down to (52.8, 55.4), 45-deg left-up to (51.52, 54.12), horizontal into U3.1!
-    dy2 = 55.4 - u3_1[1]  # 1.28
-    add_poly(board, "+3V3", F, 0.4, [
-        c2_1,
-        (c2_1[0], 55.4),
-        (c2_1[0] - 0.6, 55.4),
-        (c2_1[0] - 0.6 - dy2, u3_1[1]),
-        u3_1,
-    ], locked=True, chamfer=0.4)
-    add_poly(board, "GND", F, 0.4, [c2_2, (c2_2[0], 51.3)], locked=True, chamfer=0)
-    add_via(board, "GND", c2_2[0], 51.3, 0.3, 0.55, locked=True)
+    # B.Cu +3V3 central spine: U2.S8 (31.34, 63.63) -> down below S1..S8 (Y=66.5) -> around right of S2 (X=41.5)
+    # -> X=36.5 up cavity center -> Y=11.2, splitting left to C1 via & right to R14/R15/R21 via! (0 shorts to S7 NRST!)
+    add_poly(board, "+3V3", B, 0.4, [
+        u2_s8,
+        (u2_s8[0], 66.5),
+        (41.5, 66.5),
+        (41.5, 58.0),
+        (36.5, 53.0),
+        (36.5, 11.2),
+    ], locked=True, chamfer=1.0)
+    # Left branch to C1.1 via (30.6, 16.7): clear of C1 GND via (30.6, 12.2) by going left to X=29.2!
+    add_poly(board, "+3V3", B, 0.4, [
+        (36.5, 11.2),
+        (29.2, 11.2),
+        (29.2, 16.7),
+        (c1_1[0], 16.7),
+    ], locked=True, chamfer=0.6)
+    # Right branch to (53.5, 11.2) via feeding R14/R15/R21 on F.Cu
+    add_poly(board, "+3V3", B, 0.4, [
+        (36.5, 11.2),
+        (53.5, 11.2),
+    ], locked=True, chamfer=0)
 
-    # I2C4 pull-ups R16.2 / R17.2 (+3V3) -> inside In2.Cu +3V3 zone
-    r16_2 = pad_xy(board, "R16.2")
-    r17_2 = pad_xy(board, "R17.2")
-    add_poly(board, "+3V3", F, 0.4, [r16_2, (19.9, r16_2[1]), (19.9, r17_2[1]), r17_2], locked=True, chamfer=0.4)
-    add_via(board, "+3V3", 19.9, 65.75, 0.3, 0.55, locked=True)
-
-    # R14.2 / R15.2 / R21.1 (+3V3 pull-ups + power LED) -> clean un-dangled feed from In2.Cu +3V3 via (53.5, 11.2)
+    # R14.2 / R15.2 / R21.1 (+3V3 pull-ups + power LED) on F.Cu from via (53.5, 11.2)
     r14_2 = pad_xy(board, "R14.2")  # (66.32, 27.0)
     r15_2 = pad_xy(board, "R15.2")  # (66.32, 29.5)
     r21_1 = pad_xy(board, "R21.1")  # (65.9, 9.83)
@@ -348,34 +433,55 @@ def route_s3_critical(board):
         (61.5, 25.0),
         (61.5, 12.8),
     ], locked=True, chamfer=0.45)
-    # Branch 1: (61.5, 12.8) -> up to (61.5, 11.2) -> left to In2.Cu +3V3 via (53.5, 11.2)
     add_poly(board, "+3V3", F, 0.4, [(61.5, 12.8), (61.5, 11.2), (53.5, 11.2)], locked=True, chamfer=0.45)
     add_via(board, "+3V3", 53.5, 11.2, 0.3, 0.55, locked=True)
-    # Branch 2: (61.5, 12.8) -> right below R19.1 via (63.5, 11.3) -> up into R21.1 (65.9, 9.83)
     add_poly(board, "+3V3", F, 0.4, [(61.5, 12.8), (r21_1[0], 12.8), r21_1], locked=True, chamfer=0.45)
 
     # --------------------------------------------------------------------------
-    # 4. IMU SPI1 (ALL 6 SIGNALS, 0 VIAS, LOCKED)
+    # 4. IMU SPI1 (ALL 6 SIGNALS, 0 VIAS, 8-14 mm, LOCKED)
+    #    Outer U2 pins (L12/L14/L16) slip dead-center through U2's 2.54 mm header
+    #    gaps (0.84 mm gap -> 0.32 mm clearance/side) instead of looping 35-63 mm!
     # --------------------------------------------------------------------------
     connect_45_axial(board, "IMU_CS", F, 0.2, pad_xy(board, "U2.L11"), pad_xy(board, "U1.6"), locked=True)
     connect_45_axial(board, "IMU_INT1", F, 0.2, pad_xy(board, "U2.L15"), pad_xy(board, "U1.7"), locked=True)
     connect_45_axial(board, "IMU_MISO", B, 0.2, pad_xy(board, "U2.L13"), pad_xy(board, "U1.5"), locked=True)
 
+    # IMU_SCK on F.Cu (over solid In1.Cu GND): L12 -> midpoint L9/L11 (Y=24.26) -> 45 deg -> U1.3
+    # Knee ends at X=32.67 (1.21 mm left of U1.3 center, well outside 0.85 mm pad radius -> 0 off-centre warnings!)
     l12, u1_3 = pad_xy(board, "U2.L12"), pad_xy(board, "U1.3")
-    add_poly(board, "IMU_SCK", B, 0.2, [
-        l12, (21.6, l12[1]), (21.6, 11.2), (28.5, 11.2), (28.5, u1_3[1]), u1_3
-    ], locked=True, chamfer=0.5)
+    y_l9_l11 = 0.5 * (pad_xy(board, "U2.L9")[1] + pad_xy(board, "U2.L11")[1])  # 24.26
+    dy_sck = y_l9_l11 - u1_3[1]  # 5.57
+    add_poly(board, "IMU_SCK", F, 0.2, [
+        l12,
+        (l12[0] + (l12[1] - y_l9_l11), y_l9_l11),
+        (27.10, y_l9_l11),
+        (27.10 + dy_sck, u1_3[1]),
+        u1_3,
+    ], locked=True, chamfer=0)
 
-    # IMU_MOSI stays cleanly uncrossed from IMU_SCK by dropping down the wide open center channel (X=35.8) into U1.4 from the right!
+    # IMU_MOSI on B.Cu (over solid In2.Cu +3V3, >=1.6 mm from MISO): L14 -> midpoint L11/L13 (Y=26.80) -> U1.4
     l14, u1_4 = pad_xy(board, "U2.L14"), pad_xy(board, "U1.4")
+    y_l11_l13 = 0.5 * (pad_xy(board, "U2.L11")[1] + pad_xy(board, "U2.L13")[1])  # 26.80
+    dy_mosi = y_l11_l13 - u1_4[1]  # 5.57
     add_poly(board, "IMU_MOSI", B, 0.2, [
-        l14, (21.0, l14[1]), (21.0, 10.6), (35.8, 10.6), (35.8, u1_4[1]), u1_4
-    ], locked=True, chamfer=0.5)
+        l14,
+        (l14[0] + (l14[1] - y_l11_l13), y_l11_l13),
+        (27.10, y_l11_l13),
+        (27.10 + dy_mosi, u1_4[1]),
+        u1_4,
+    ], locked=True, chamfer=0)
 
+    # IMU_INT2 on F.Cu (over solid In1.Cu GND): L16 -> midpoint L15/L17 (Y=31.88) -> U1.8
     l16, u1_8 = pad_xy(board, "U2.L16"), pad_xy(board, "U1.8")
-    add_poly(board, "IMU_INT2", B, 0.2, [
-        l16, (20.4, l16[1]), (20.4, 10.0), (36.5, 10.0), (36.5, u1_8[1]), u1_8
-    ], locked=True, chamfer=0.5)
+    y_l15_l17 = 0.5 * (pad_xy(board, "U2.L15")[1] + pad_xy(board, "U2.L17")[1])  # 31.88
+    dy_i2 = y_l15_l17 - u1_8[1]  # 0.49
+    add_poly(board, "IMU_INT2", F, 0.2, [
+        l16,
+        (l16[0] + (y_l15_l17 - l16[1]), y_l15_l17),
+        (28.00, y_l15_l17),
+        (28.00 + dy_i2, u1_8[1]),
+        u1_8,
+    ], locked=True, chamfer=0)
 
     # --------------------------------------------------------------------------
     # 5. BAROMETER LOCAL ROUTES (R1 -> U3.5, U2.L37 -> U3.7, GND via at R1.2)
@@ -388,14 +494,40 @@ def route_s3_critical(board):
     add_via(board, "GND", r1_2[0], 41.7, 0.3, 0.5, locked=True)
 
     l37, u3_7 = pad_xy(board, "U2.L37"), pad_xy(board, "U3.7")
-    add_poly(board, "BARO_INT", B, 0.2, [
+    add_poly(board, "BARO_INT", F, 0.2, [
         l37, (45.5, l37[1]), (45.5, u3_7[1]), u3_7
     ], locked=True, chamfer=2.0)
 
-    # I2C1_SDA cavity leg (B.Cu, 0 vias!): U3.4 (49.5, 46.5) -> U2.R14 (56.74, 28.07)
-    u3_4, r14_u2 = pad_xy(board, "U3.4"), pad_xy(board, "U2.R14")
+    # I2C1_SDA & I2C1_SCL (short direct routes through U2's 2.54 mm header gaps — ZERO crossing!)
+    # Bottom: U3.4 (SDA, Y=46.50) is ABOVE U3.3 (SCL, Y=49.04) -> SDA takes LEFT lane (X=53.5), SCL takes RIGHT lane (X=54.2).
+    # Top:    SDA turns right into U2.R14 (Y=28.07) ABOVE SCL, while SCL turns right through R13/R15 gap (Y=29.34) BELOW SDA!
+    u3_4, u2_r14 = pad_xy(board, "U3.4"), pad_xy(board, "U2.R14")
+    u3_3, u2_r13 = pad_xy(board, "U3.3"), pad_xy(board, "U2.R13")
+    r14_1, r15_1 = pad_xy(board, "R14.1"), pad_xy(board, "R15.1")
+    y_r13_r15 = 0.5 * (u2_r13[1] + pad_xy(board, "U2.R15")[1])  # 29.34
+
+    # I2C1_SDA: U3.4 -> U2.R14 on B.Cu (left lane X=53.5) + U2.R14 -> R15.1 on F.Cu through R13/R15 gap
     add_poly(board, "I2C1_SDA", B, 0.2, [
-        u3_4, (54.2, u3_4[1]), (54.2, r14_u2[1]), r14_u2
+        u3_4, (53.5, u3_4[1]), (53.5, u2_r14[1]), u2_r14
+    ], locked=True, chamfer=1.0)
+    add_poly(board, "I2C1_SDA", F, 0.2, [
+        u2_r14,
+        (u2_r14[0] + (y_r13_r15 - u2_r14[1]), y_r13_r15),
+        (61.40, y_r13_r15),
+        (61.40 + 0.42, y_r13_r15 + 0.42),
+        (63.10, y_r13_r15 + 0.42),
+        (63.10 + (y_r13_r15 + 0.42 - r15_1[1]), r15_1[1]),
+        r15_1,
+    ], locked=True, chamfer=0)
+
+    # I2C1_SCL: U2.R13 -> R14.1 direct on F.Cu + U3.3 -> U2.R13 on B.Cu (right lane X=54.2, passes BELOW R14 at Y=29.34!)
+    connect_45_axial(board, "I2C1_SCL", F, 0.2, u2_r13, r14_1, locked=True)
+    add_poly(board, "I2C1_SCL", B, 0.2, [
+        u3_3,
+        (54.2, u3_3[1]),
+        (54.2, y_r13_r15),
+        (u2_r13[0] - (y_r13_r15 - u2_r13[1]), y_r13_r15),
+        u2_r13,
     ], locked=True, chamfer=1.0)
 
     # --------------------------------------------------------------------------
@@ -438,6 +570,137 @@ def route_s3_critical(board):
     add_poly(board, "VSERVO_ADC", F, 0.2, [r12_2, r13_1, c7_1], locked=True, chamfer=0)
     add_poly(board, "GND", F, 0.4, [r13_2, (78.2, r13_2[1]), (78.2, c7_2[1]), c7_2], locked=True, chamfer=0.45)
     add_via(board, "GND", 78.2, 35.05, 0.3, 0.5, locked=True)
+
+    # --------------------------------------------------------------------------
+    # 7b. PWM SERVO / AUX / ESC BUS (HAND-CRAFTED, SHORT, WIDE-SPACED, LOCKED)
+    #     Crosses U2's 2.54 mm header gaps dead-center (0.32 mm clearance/side)
+    #     through the open Y=33..37 corridor on F.Cu (100% over solid In1.Cu GND),
+    #     then uses B.Cu strictly inside In2.Cu +5V (0 split crossings, 0 voids,
+    #     0.80 mm pitch / 0.60 mm edge-to-edge gap, 0 90-deg corners!).
+    # --------------------------------------------------------------------------
+    def u2_mid(p_a, p_b):
+        return 0.5 * (pad_xy(board, f"U2.{p_a}")[1] + pad_xy(board, f"U2.{p_b}")[1])
+
+    # PWM_AUX2: U2.L17 (26.26, 33.15) -> F.Cu straight across Y=33.15 -> R15/R17 gap (31.88) -> R10.1 (0 VIAS!)
+    l17 = pad_xy(board, "U2.L17")
+    r10_1 = pad_xy(board, "R10.1")
+    y_r15_r17 = u2_mid("R15", "R17")  # 31.88
+    dy_a2_l = l17[1] - y_r15_r17      # 1.27
+    dy_a2_r = y_r15_r17 - r10_1[1]    # 3.18
+    add_poly(board, "PWM_AUX2", F, 0.2, [
+        l17,
+        (53.0, l17[1]),
+        (53.0 + dy_a2_l, y_r15_r17),
+        (70.4, y_r15_r17),
+        (70.4 + dy_a2_r, r10_1[1]),
+        r10_1,
+    ], locked=True, chamfer=0)
+
+    # PWM_S1..S4: F.Cu over solid In1.Cu GND across cavity (1.0 mm pitch = 0.8 mm gap!),
+    #             then B.Cu inside solid In2.Cu +5V (0.8 mm pitch = 0.6 mm gap!) to vias at X=73.1!
+    pwm_specs = [
+        ("PWM_S1", "U2.L22", u2_mid("L19", "L21"), 34.15, 53.6, u2_mid("R17", "R19"), 68.4, "R5.1"),
+        ("PWM_S2", "U2.L24", u2_mid("L21", "L23"), 35.15, 52.4, u2_mid("R19", "R21"), 69.2, "R6.1"),
+        ("PWM_S3", "U2.L26", u2_mid("L23", "L25"), 36.15, 51.2, u2_mid("R21", "R23"), 70.0, "R7.1"),
+        ("PWM_S4", "U2.L27", None,                 37.15, 50.0, u2_mid("R23", "R25"), 70.8, "R8.1"),
+    ]
+    for net, u2p, y_lgap, y_corr, x_turn_r, y_rgap, x_bcu, rpad in pwm_specs:
+        sp = pad_xy(board, u2p)
+        dp = pad_xy(board, rpad)
+        # Left side: U2 pin -> corridor Y -> right header gap -> via at (x_bcu, y_rgap) on F.Cu
+        if y_lgap is not None:
+            pts_f = [
+                sp,
+                (sp[0] + (sp[1] - y_lgap), y_lgap),
+                (27.80, y_lgap),
+                (27.80 + (y_lgap - y_corr), y_corr),
+                (x_turn_r, y_corr),
+                (x_turn_r + (y_rgap - y_corr), y_rgap),
+                (x_bcu, y_rgap),
+            ]
+        else:
+            pts_f = [
+                sp,
+                (27.80, sp[1]),
+                (27.80 + (sp[1] - y_corr), y_corr),
+                (x_turn_r, y_corr),
+                (x_turn_r + (y_rgap - y_corr), y_rgap),
+                (x_bcu, y_rgap),
+            ]
+        add_poly(board, net, F, 0.2, pts_f, locked=True, chamfer=0)
+        add_via(board, net, x_bcu, y_rgap, 0.3, 0.5, locked=True)
+
+        # Right wing B.Cu (100% over solid In2.Cu +5V): straight up X=x_bcu -> 45-deg -> (73.1, dp.y)
+        vx2 = 73.1
+        add_poly(board, net, B, 0.2, [
+            (x_bcu, y_rgap),
+            (x_bcu, dp[1]),
+            (vx2, dp[1]),
+        ], locked=True, chamfer=0.6)
+        add_via(board, net, vx2, dp[1], 0.3, 0.5, locked=True)
+        add_poly(board, net, F, 0.2, [(vx2, dp[1]), dp], locked=True, chamfer=0)
+
+    # PWM_AUX1: U2.R38 (56.74, 58.55) -> B.Cu through R35/R37 gap (57.28) -> X=71.6 up to R9.1 (1 via, 0 splits!)
+    r38 = pad_xy(board, "U2.R38")
+    r9_1 = pad_xy(board, "R9.1")
+    y_r35_r37 = u2_mid("R35", "R37")  # 57.28
+    add_poly(board, "PWM_AUX1", B, 0.2, [
+        r38,
+        (r38[0] + (r38[1] - y_r35_r37), y_r35_r37),
+        (71.6, y_r35_r37),
+        (71.6, r9_1[1]),
+        (73.1, r9_1[1]),
+    ], locked=True, chamfer=0.6)
+    add_via(board, "PWM_AUX1", 73.1, r9_1[1], 0.3, 0.5, locked=True)
+    add_poly(board, "PWM_AUX1", F, 0.2, [(73.1, r9_1[1]), r9_1], locked=True, chamfer=0)
+
+    # PWM_ESC: U2.R37 (59.28, 58.55) -> direct F.Cu over solid In1.Cu GND to R11.1 (0 vias!)
+    # Runs at Y=43.5 (1.46 mm below PWM_S4 via at Y=42.04 -> >1.0 mm clearance, zero parallel coupling!)
+    r37 = pad_xy(board, "U2.R37")
+    r11_1 = pad_xy(board, "R11.1")
+    add_poly(board, "PWM_ESC", F, 0.2, [
+        r37,
+        (61.5, r37[1]),
+        (61.5, 43.5),
+        (72.3, 43.5),
+        (73.3, 42.5),
+        r11_1,
+    ], locked=True, chamfer=1.0)
+
+    # --------------------------------------------------------------------------
+    # 7c. VSERVO_ADC (ANALOG SENSE — SHORT F.Cu OVER SOLID GND, ZERO PWM PARALLELISM!)
+    #     U2.L4 (23.72, 15.37) -> L1/L3 gap (14.10) -> Y=10.20 across top of U1 ->
+    #     via at (60.6, 10.20) inside In2.Cu +5V -> B.Cu straight down X=61.8 to Y=33.15 ->
+    #     via up to F.Cu at (62.8, 33.15) -> F.Cu straight across Y=33.15 (1.27 mm from PWM_AUX2 & PWM_S1,
+    #     crossing B.Cu PWM_S1..S4 & PWM_AUX1 orthogonally!) -> R13.1 (74.68, 33.78)!
+    # --------------------------------------------------------------------------
+    u2_l4 = pad_xy(board, "U2.L4")
+    r13_1 = pad_xy(board, "R13.1")
+    y_l1_l3 = u2_mid("L1", "L3")  # 14.10
+    y_top = 10.20
+    add_poly(board, "VSERVO_ADC", F, 0.2, [
+        u2_l4,
+        (u2_l4[0] + (u2_l4[1] - y_l1_l3), y_l1_l3),
+        (27.50, y_l1_l3),
+        (27.50 + (y_l1_l3 - y_top), y_top),
+        (60.6, y_top),
+    ], locked=True, chamfer=0)
+    add_via(board, "VSERVO_ADC", 60.6, y_top, 0.3, 0.5, locked=True)
+    y_adc_r = 33.15
+    add_poly(board, "VSERVO_ADC", B, 0.2, [
+        (60.6, y_top),
+        (61.8, 11.4),
+        (61.8, y_adc_r),
+        (63.2, y_adc_r),
+    ], locked=True, chamfer=0.6)
+    add_via(board, "VSERVO_ADC", 63.2, y_adc_r, 0.3, 0.5, locked=True)
+    dy_adc = r13_1[1] - y_adc_r  # 0.63 mm
+    add_poly(board, "VSERVO_ADC", F, 0.2, [
+        (63.2, y_adc_r),
+        (72.6, y_adc_r),
+        (72.6 + dy_adc, r13_1[1]),
+        r13_1,
+    ], locked=True, chamfer=0)
 
     # --------------------------------------------------------------------------
     # 7. SERVO & ESC DIRECT RESISTOR-TO-HEADER OUTPUTS
@@ -491,9 +754,28 @@ def route_s3_critical(board):
     add_poly(board, "BUZ_N", F, 0.3, [
         q1_3, (72.2, q1_3[1]), (72.2, 23.7), (j11_2[0], 23.7), j11_2
     ], locked=True, chamfer=0.6)
+    # BUZZER local (Q1.1 -> via (67.5, 22.0) -> R20.1, split cleanly at via -> 0 T-junctions, 0 90-deg corners!)
     add_poly(board, "BUZZER", F, 0.2, [
-        q1_1, (66.8, q1_1[1]), (66.8, r20_1[1]), r20_1
+        q1_1, (66.8, q1_1[1]), (66.8, r20_1[1]), (67.5, r20_1[1])
     ], locked=True, chamfer=0.45)
+    add_poly(board, "BUZZER", F, 0.2, [(67.5, r20_1[1]), r20_1], locked=True, chamfer=0)
+    # BUZZER MCU -> via (67.5, 22.0) on B.Cu cleanly below BARO_INT & clear of +3V3 B.Cu spine (X=36.5)!
+    # Drops down X=29.0 (left of +3V3 spine at X=36.5) -> Y=68.5 -> 45 deg up from X=41.5 to (55.26, 54.74) -> R33/R35 gap!
+    u2_l23 = pad_xy(board, "U2.L23")
+    y_r33_r35 = 0.5 * (pad_xy(board, "U2.R33")[1] + pad_xy(board, "U2.R35")[1])  # 54.74
+    add_poly(board, "BUZZER", B, 0.2, [
+        u2_l23,
+        (29.0, u2_l23[1]),
+        (29.0, 68.5),
+        (41.5, 68.5),
+        (41.5 + (68.5 - y_r33_r35), y_r33_r35),
+        (61.8, y_r33_r35),
+        (61.8, 35.6),
+        (66.5, 35.6),
+        (66.5, 23.0),
+        (67.5, 22.0),
+    ], locked=True, chamfer=0.8)
+    add_via(board, "BUZZER", 67.5, 22.0, 0.3, 0.5, locked=True)
     add_poly(board, "GND", F, 0.4, [q1_2, (67.4, q1_2[1])], locked=True, chamfer=0)
     add_via(board, "GND", 67.4, q1_2[1], 0.3, 0.5, locked=True)
     add_poly(board, "GND", F, 0.4, [r20_2, (71.2, r20_2[1])], locked=True, chamfer=0)
@@ -1214,13 +1496,10 @@ class OctiRouter:
 def route_s4_remaining(board):
     r = OctiRouter(board)
 
-    # 1. I2C1 (Barometer <-> MCU <-> Pull-ups R14/R15)
-    r.route_net_pair("I2C1_SCL", ("U2.R13", (1, 0), 1.5, [0]), ("R14.1", (-1, 0), 0.75, [0]), prefer_layer=0, locked=True)
-    r.route_net_pair("I2C1_SCL", ("U2.R13", (1, 0), 1.5, [0, 1]), ("U3.3", (1, 0), 1.5, [0, 1]), prefer_layer=1, locked=True)
+    # Note: IMU SPI1, I2C1, PWM_S1..S4, PWM_AUX1/2, PWM_ESC, VSERVO_ADC, +3V3 tree,
+    # and +5V main trunks are hand-crafted and locked in S3.
 
-    r.route_net_pair("I2C1_SDA", ("U2.R14", (-1, 0), 1.5, [0, 1]), ("R15.1", (-1, 0), 0.75, [0]), prefer_layer=0, locked=True)
-
-    # 2. I2C4 (External Compass J5 + Airspeed J8 + Pull-ups R16/R17 + U2.L39/L40)
+    # 1. I2C4 (External Compass J5 + Airspeed J8 + Pull-ups R16/R17 + U2.L39/L40)
     r.route_net_pair("I2C4_SCL", ("U2.L39", (1, 0), 1.5, [1]), ("R16.1", (-1, 0), 1.25, [0]), prefer_layer=1, locked=True)
     r.route_net_pair("I2C4_SCL", ("R16.1", (-1, 0), 1.25, [0]), ("J8.2", (1, 0), 2.5, [0]), prefer_layer=1, locked=True)
     r.route_net_pair("I2C4_SCL", ("J8.2", (1, 0), 2.5, [0]), ("J5.4", (1, 0), 2.5, [0]), prefer_layer=1, locked=True)
@@ -1229,49 +1508,51 @@ def route_s4_remaining(board):
     r.route_net_pair("I2C4_SDA", ("R17.1", (-1, 0), 1.0, [0]), ("J8.3", (1, 0), 2.0, [0]), prefer_layer=1, locked=True)
     r.route_net_pair("I2C4_SDA", ("J8.3", (1, 0), 2.0, [0]), ("J5.5", (1, 0), 2.5, [0]), prefer_layer=1, locked=True)
 
-    # 3. Analog VSERVO_ADC
-    r.route_net_pair("VSERVO_ADC", ("R12.2", (-1, 0), 1.0, [0]), ("U2.L4", (-1, 0), 1.5, [0, 1]), prefer_layer=1, locked=True)
+    # 2. UART4_RX (hand-crafted 1-via route BEFORE UART4_TX so A* routes TX cleanly around it!)
+    u2_l8, j7_3 = pad_xy(board, "U2.L8"), pad_xy(board, "J7.3")
+    dy_u4 = u2_l8[1] - 19.25  # 1.20 mm
+    add_poly(board, "UART4_RX", pcbnew.B_Cu, 0.2, [
+        u2_l8,
+        (19.60 + dy_u4, u2_l8[1]),
+        (19.60, 19.25),
+    ], locked=True, chamfer=0)
+    add_via(board, "UART4_RX", 19.60, 19.25, 0.3, 0.5, locked=True)
+    dy_j7 = 19.25 - j7_3[1]  # 3.375 mm
+    add_poly(board, "UART4_RX", pcbnew.F_Cu, 0.2, [
+        (19.60, 19.25),
+        (15.50, 19.25),
+        (15.50 - dy_j7, j7_3[1]),
+        j7_3,
+    ], locked=True, chamfer=0)
 
-    # 4. UART TX lines FIRST (inner left U2 -> J7, J9, J5, J6; clear access to J*.2 before RX runs!)
-    for net, u2p, jp, pref in [
-        ("UART4_TX", "U2.L7", "J7.2", 0),
-        ("USART2_TX", "U2.L9", "J5.2", 1),
-        ("UART7_TX", "U2.L21", "J9.2", 1),
-        ("USART3_TX", "U2.L35", "J6.2", 1),
+    # 3. UART TX lines (inner left U2 -> J7, J9, J5, J6)
+    for net, u2p, jp, pref, vc in [
+        ("UART4_TX", "U2.L7", "J7.2", 0, 14.0),
+        ("USART2_TX", "U2.L9", "J5.2", 1, 14.0),
+        ("UART7_TX", "U2.L21", "J9.2", 1, 18.0),
+        ("USART3_TX", "U2.L35", "J6.2", 1, 14.0),
     ]:
-        r.route_net_pair(net, (u2p, (1, 0), 1.5, [0, 1]), (jp, (1, 0), 2.25, [0]), prefer_layer=pref)
+        r.route_net_pair(net, (u2p, (1, 0), 1.5, [0, 1]), (jp, (1, 0), 2.25, [0]), prefer_layer=pref, via_cost=vc)
 
-    # 5. UART RX lines (outer left U2 -> J7, J9, J5, J6 on F.Cu)
-    for net, u2p, jp in [
-        ("UART4_RX", "U2.L8", "J7.3"),
-        ("USART2_RX", "U2.L10", "J5.3"),
-        ("UART7_RX", "U2.L20", "J9.3"),
-        ("USART3_RX", "U2.L36", "J6.3"),
+    # 4. Remaining UART RX lines (outer left U2 -> J9, J5, J6 on F.Cu)
+    for net, u2p, jp, ed, pref, vc in [
+        ("USART2_RX", "U2.L10", "J5.3", 2.25, 0, 28.0),
+        ("UART7_RX", "U2.L20", "J9.3", 2.25, 0, 14.0),
+        ("USART3_RX", "U2.L36", "J6.3", 2.25, 0, 14.0),
     ]:
-        r.route_net_pair(net, (u2p, (-1, 0), 1.5, [0, 1]), (jp, (1, 0), 2.25, [0]), prefer_layer=0)
+        r.route_net_pair(net, (u2p, (-1, 0), 1.5, [0, 1]), (jp, (1, 0), ed, [0]), prefer_layer=pref, via_cost=vc)
 
-    # 6. Status LEDs (exit U2.R15/R17 on F.Cu past B.Cu I2C1_SCL, then cruise on B.Cu to vias below R24/R22!)
+    # 5. Status LEDs (exit U2.R15..R18 cleanly to R24/R23/R22/R18 BEFORE +5V buzzer tap)
     r.route_net_pair("LED1", ("U2.R15", (1, 0), 1.5, [0, 1]), ("R24.1", (0, 1), 1.25, [0]), prefer_layer=1)
     r.route_net_pair("LED3", ("U2.R17", (1, 0), 1.5, [0, 1]), ("R22.1", (0, 1), 1.25, [0]), prefer_layer=1)
-    r.route_net_pair("LED2", ("U2.R16", (-1, 0), 1.5, [1]), ("R23.1", (0, 1), 1.5, [0]), prefer_layer=1, via_cost=20.0)
-    r.route_net_pair("LED4", ("U2.R18", (-1, 0), 1.5, [1]), ("R18.1", (0, 1), 1.5, [0]), prefer_layer=1, via_cost=20.0)
+    r.route_net_pair("LED2", ("U2.R16", (-1, 0), 1.5, [0, 1]), ("R23.1", (0, 1), 1.25, [0]), prefer_layer=0, via_cost=25.0)
+    r.route_net_pair("LED4", ("U2.R18", (-1, 0), 1.5, [0, 1]), ("R18.1", (0, 1), 1.5, [0]), prefer_layer=0, via_cost=25.0)
 
-    # 7. Buzzer MCU signal
-    r.route_net_pair("BUZZER", ("U2.L23", (1, 0), 1.5, [1]), ("R20.1", (-1, 0), 1.25, [0]), prefer_layer=1, via_cost=45.0)
+    # 6. +5V low-current branch (C3.1 -> J11.1 buzzer + R19.1 LED, ~35 mA, 0.5 mm, Power clr=0.28 mm)
+    r.route_net_pair("+5V", ("C3.1", (-1, 0), 2.5, [0]), ("J11.1", (-1, 0), 1.5, [1]),
+                     trk_w=0.5, prefer_layer=1, clr=0.28, locked=True)
 
-    # 8. Servo & ESC PWM MCU-to-Resistor signals (route PWM_S4 early for clean straight entry into R8.1!)
-    for net, u2p, edir, rpad, pref in [
-        ("PWM_ESC", "U2.R37", (1, 0), "R11.1", 0),
-        ("PWM_S4", "U2.L27", (1, 0), "R8.1", 1),
-        ("PWM_AUX1", "U2.R38", (-1, 0), "R9.1", 1),
-        ("PWM_AUX2", "U2.L17", (1, 0), "R10.1", 1),
-        ("PWM_S1", "U2.L22", (-1, 0), "R5.1", 1),
-        ("PWM_S2", "U2.L24", (-1, 0), "R6.1", 1),
-        ("PWM_S3", "U2.L26", (-1, 0), "R7.1", 1),
-    ]:
-        r.route_net_pair(net, (u2p, edir, 1.5, [0, 1]), (rpad, (-1, 0), 1.0, [0]), prefer_layer=pref)
-
-    # 9. Accompanying GND return via within <= 0.98 mm of EVERY signal via
+    # 5. Accompanying GND return via within <= 0.98 mm of EVERY signal via
     r.place_return_gnd_vias()
     print("S4 remaining signals routed cleanly.")
 
