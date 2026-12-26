@@ -42,7 +42,7 @@ def main():
     # S3 + S4: Critical & remaining routing + return GND vias
     run([sys.executable, os.path.join(SCRIPTS_DIR, "route_s3_s4.py"), pcb], env)
 
-    # S5: Solid In1.Cu GND, split In2.Cu +5V/+3V3, B.Cu GND pour, stitching vias, teardrops
+    # S5: Dual solid GND planes (In1.Cu + In2.Cu), B.Cu GND pour, stitching vias, teardrops
     run([sys.executable, os.path.join(SCRIPTS_DIR, "zones_s5.py"), pcb], env)
 
     # S6: Silkscreen polish (58 refs + pinout legends + FWD arrow)

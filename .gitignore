@@ -5,3 +5,11 @@ build/
 *.map
 .cache/
 *:Zone.Identifier
+
+# KiCad local history, locks, and temporary backups
+.history/
+*.lck
+*-backups/
+*.kicad_pcb-bak
+*.kicad_sch-bak
+fp-info-cache

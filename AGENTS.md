@@ -11,6 +11,8 @@
 - Output: `build/Debug/h562_app.elf` (+ `.hex`, `.bin`, `.map`)
 - Host unit tests (AHRS/filter math): `bash tests/run_tests.sh`
 - Flash / Live debug: use MCP `stm32` (`stm32_build_and_flash`, `serial_read`, `live_memory_read`).
+- Rebuild PCB deterministically (in isolated work dir): `python3 scripts/build_fc_pcb.py --work-dir /tmp/fc-work`
+- Pad-by-pad schematic/PCB netlist check: `python3 scripts/verify_netlist_parity.py <netlist.xml> kicad/MachCanhBang.kicad_pcb`
 
 ## 3. Hard Invariants
 - **GPDMA1 channel map (do not collide):**
@@ -26,8 +28,13 @@
 ## 4. Do Not Touch & Gotchas
 - **DO NOT edit `drivers/`** (CMSIS + STM32H5 HAL submodules).
 - Avoid editing vendor IMU driver (`include/imu/inv_imu_*.c`) unless fixing a verified bug.
+- **Hardware / KiCad project (`kicad/`):**
+  - 4-layer JLCPCB carrier board (`kicad/MachCanhBang.kicad_pcb`, `86.0 × 80.0 mm`, `R = 3.0 mm` corners, Rev A).
+  - Dual-GND stackup: `F.Cu` (`Sig+Pwr`) / `In1.Cu` (solid GND) / `In2.Cu` (solid GND) / `B.Cu` (`Sig+Pwr` + GND pour).
+  - Custom footprints in `kicad/footprints/`, STEP 3D models in `kicad/3dmodels/`, reproducible S1–S6 layout scripts in `scripts/`, and Gate A/B review outputs in `review/`.
+  - `U2` (WeAct STM32H562) sits on `8.5 mm` female headers over nested `U1` (GY-601N1 IMU) and `U3` (BMP388).
 - **Zero-guess hardware rule:**
-  - Pinout / nets: verify against `MachCanhBang.kicad_sch` via MCP `kicad`.
+  - Pinout / nets: verify against `kicad/MachCanhBang.kicad_sch` (and `kicad/MachCanhBang.kicad_pcb`) via MCP `kicad`.
   - ICM-45686 registers / FIFO: verify against `docs/ICM45686_STM32H562_GUIDE.md` and `TDK_DS_000577_ICM_45686.pdf`.
 
 ## 5. Done Gate

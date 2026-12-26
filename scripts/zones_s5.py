@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 MachCanhBang Fixed-Wing Flight Controller — Step S5:
-  - Solid unbroken GND plane on In1.Cu (Thermal relief, Island removal = Always)
-  - Clean split +3V3 and +5V power planes on In2.Cu (non-overlapping, 1 island each)
+  - Solid unbroken GND planes on In1.Cu and In2.Cu (dual-GND stackup, Thermal relief, Island removal = Always)
   - Secondary GND pour on B.Cu (copper balance + EMI shielding)
   - Perimeter GND stitching vias (~5 mm pitch) + cavity guard vias around IMU/Baro
   - Enable teardrops on pads/vias + fill all zones (without calling BuildConnectivity!)

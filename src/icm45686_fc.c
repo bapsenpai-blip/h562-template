@@ -547,6 +547,6 @@ void icm45686_recovery_stage_1(icm45686_t *imu)
 	}else if(imu->dma_busy == false && imu->fifo_state == FIFO_IDLE){
 		HAL_NVIC_DisableIRQ(EXTI0_IRQn);
 		icm45686_on_drdy(imu);
-		HAL_NVIC_EnableIRQ(EXTI0_IRQn);;
+		HAL_NVIC_EnableIRQ(EXTI0_IRQn);
 	}
 }

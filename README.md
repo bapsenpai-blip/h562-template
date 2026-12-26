@@ -16,7 +16,8 @@ Firmware điều khiển bay (Autopilot) cho UAV cánh bằng chạy trên vi đ
 - **Telemetry MAVLink v2 qua ESP32 (DroneBridge):**
   - Đóng gói bản tin **MAVLink v2** (`mavlink_send.c`) vào **TX FIFO (ring buffer 1024 byte)**.
   - Truyền không chặn qua `USART1` (115200 bps) bằng `GPDMA1` (`CH4` TX / `CH5` RX) tới module **ESP32 chạy DroneBridge** về trạm mặt đất (Mission Planner / QGroundControl).
-- **Thiết kế phần cứng:** Schematic bo mạch carrier đã hoàn thiện ([MachCanhBang.kicad_sch](MachCanhBang.kicad_sch)), layout PCB đang được phát triển song song với firmware.
+- **Thiết kế phần cứng (KiCad 10):** Schematic ([kicad/MachCanhBang.kicad_sch](kicad/MachCanhBang.kicad_sch)) và layout PCB 4 lớp Rev A ([kicad/MachCanhBang.kicad_pcb](kicad/MachCanhBang.kicad_pcb), `86 × 80 mm`, stackup dual-GND `Sig+Pwr / GND / GND / Sig+Pwr`), kèm footprint & mô hình 3D STEP tùy chỉnh (`kicad/footprints/`, `kicad/3dmodels/`), pipeline dựng mạch tái lập bằng Python (`scripts/build_fc_pcb.py`) và báo cáo kiểm tra Gate A/B trong `review/`.
+  - `U2` (WeAct STM32H562) cắm trên header cái `8.5 mm`; `U1` (GY-601N1 ICM-45686) và `U3` (BMP388) đặt lồng bên dưới MCU.
 
 ---
 
@@ -44,15 +45,19 @@ Bật/tắt các cảm biến tùy chọn trong [include/config.h](include/confi
 
 ```text
 h562-template/
+├── AGENTS.md               # Quy ước firmware, GPDMA1, hardware và Done Gate
 ├── CMakeLists.txt          # Cấu hình build chính (HAL + App)
 ├── CMakePresets.json       # Preset Debug / Release (Ninja + arm-none-eabi-gcc)
-├── MachCanhBang.kicad_sch  # Schematic bo mạch carrier autopilot
 ├── cmake/                  # Toolchain file cho arm-none-eabi-gcc
+├── docs/                   # Tài liệu kỹ thuật (ICM-45686 + STM32H562 guide)
 ├── drivers/                # Submodule CMSIS + STM32H5 HAL (không chỉnh sửa)
-├── linker/                 # STM32H562xx_FLASH.ld
 ├── include/                # Header ứng dụng, config.h, imu/, mavlink/
+├── kicad/                  # Schematic, PCB 4 lớp, footprints/, 3dmodels/
+├── linker/                 # STM32H562xx_FLASH.ld
+├── review/                 # Báo cáo DRC/audit/render Gate A & Gate B
+├── scripts/                # Script cài đặt toolchain & pipeline dựng/kiểm tra PCB
 ├── src/                    # Mã nguồn chính (main.c, board.c, msp.c, driver...)
-└── scripts/                # Script cài đặt CubeCLT PATH & tải driver submodule
+└── tests/                  # Host unit test cho AHRS / filter math
 ```
 
 ---
@@ -84,3 +89,12 @@ h562-template/
   - Nạp ST-Link (SWD): `Ctrl+Shift+P` → *Tasks: Run Task* → **Flash (ST-Link SWD)**.
   - Nạp USB DFU: giữ **BOOT0** + nhấn **RESET**, sau đó chạy task **Flash (USB DFU)**.
   - Debug: tab **Run and Debug** → **Debug (ST-Link)** (`F5`).
+- **Chạy Host Unit Test (AHRS / Filter):**
+  ```bash
+  bash tests/run_tests.sh
+  ```
+- **Tái tạo & kiểm tra PCB (KiCad 10 Python pipeline):**
+  ```bash
+  python3 scripts/build_fc_pcb.py --work-dir /tmp/fc-work
+  python3 scripts/verify_netlist_parity.py /tmp/fc-work/netlist.xml kicad/MachCanhBang.kicad_pcb
+  ```

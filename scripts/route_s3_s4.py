@@ -4,8 +4,8 @@ MachCanhBang Fixed-Wing Flight Controller — Step S3 (Critical Routing, Locked)
 + Step S4 (Remaining Signal Routing, Cleanup, Return Vias).
 
 Design invariants enforced by construction:
-  - 4-layer stackup: F.Cu (Sig+Local Pwr), In1.Cu (100% solid GND, 0 tracks),
-    In2.Cu (Clean split +5V / +3V3 planes, 0 signal tracks), B.Cu (Sig + GND pour)
+  - 4-layer dual-GND stackup: F.Cu (Sig+Pwr), In1.Cu (100% solid GND, 0 tracks),
+    In2.Cu (100% solid GND, 0 tracks), B.Cu (Sig+Pwr + GND pour)
   - 0 track_between_pads (builds exact layout_audit.py Liang-Barsky forbidden boxes)
   - 0 acute angles, 0 off-45 segments, 0 micro segments (< 0.25 mm), 0 collinear unmerged
   - 0 corner_90 on all nets (all turns chamfered at 45 deg)
