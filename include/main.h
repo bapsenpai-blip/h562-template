@@ -15,6 +15,8 @@
 #include "ubx_gps.h"
 #include "bmp388.h"
 
+#include "crsf.h"
+
 void SystemClock_Config(void);
 void Error_Handler(void);
 

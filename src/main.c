@@ -83,14 +83,19 @@ int main(void)
     SPI1_Init();
     TIMER5_Init();
     I2C1_Init();
-    USART1_Init();
+#if defined(BOARD_REV_A) && defined(USE_MAG)
+    I2C4_Init();
+#endif
+    TELEM_UART_Init();
+    RC_UART_Init();
+    CRSF_Init();
     MAVLINK_Init();
 #ifdef USE_MAG
-    QMC5883L_Init(&mag, &hi2c1, QMC5883L_I2C_ADDR);
+    QMC5883L_Init(&mag, &MAG_I2C_HANDLE, QMC5883L_I2C_ADDR);
 #endif
 #ifdef USE_GPS
-    USART3_Init();
-    GPS_Init(&huart3);
+    GPS_UART_Init();
+    GPS_Init(&huart_gps);
 #endif
     g_imu_rc = ICM45686_Init();
     
@@ -123,7 +128,7 @@ int main(void)
     IMU_FilterInit();
     Mahony_Init(&mahony);
     icm45686_start(&imu);
-    uint32_t imu_t0 = 0;
+    uint32_t imu_t0 = Micros();
     uint32_t hz_t0 = Micros(), hz_cnt = 0;
     uint32_t mav_t = Micros();
 #ifdef USE_BARO
@@ -138,7 +143,6 @@ int main(void)
         while(icm45686_pop(&imu, &imu_s))
         {
             hz_cnt++;
-            /* dt từ timestamp FIFO; 0 hoặc lệch xa danh định (mất frame, timestamp chưa bật) thì dùng danh định */
             float dt_att = (float)imu_s.dt_us * 1e-6f;
             if (imu_s.dt_us == 0 || dt_att > 4.0f / IMU_FS_HZ) dt_att = 1.0f / IMU_FS_HZ;
             g_dt = dt_att;
@@ -146,10 +150,12 @@ int main(void)
                 filtered.gyro[i]  = Biquad_Update(&lpf_gyro[i],  imu_s.gyro_dps[i]);
                 filtered.accel[i] = Biquad_Update(&lpf_accel[i], imu_s.accel_g[i]);
             }
-            imu.recovery_stage = 0;   /* có mẫu mới là đường dữ liệu OK */
+            imu.recovery_stage = 0;
+            imu_t0 = Micros();
 #ifdef USE_MAG
-            if (Micros() - mag_t0 >= 20000u) {  /* 50 Hz khớp QMC5883L_ODR_50_HZ */
+            if (Micros() - mag_t0 >= 20000u) {
                 mag_t0 += 20000u;
+#if MAG_SHARES_I2C1
                 if (i2c1_owner == I2C1_OWNER_NONE && !mag_busy) {
                     i2c1_owner = I2C1_OWNER_MAG;
                     if (QMC5883L_ReadStart_DMA(&mag) == HAL_OK) {
@@ -158,6 +164,11 @@ int main(void)
                         i2c1_owner = I2C1_OWNER_NONE;
                     }
                 }
+#else
+                if (!mag_busy && QMC5883L_ReadStart_DMA(&mag) == HAL_OK) {
+                    mag_busy = 1;
+                }
+#endif
             }
             filtered.mag[0] = (float)QMC5883L_GetX(&mag);
             filtered.mag[1] = (float)QMC5883L_GetY(&mag);
@@ -172,11 +183,12 @@ int main(void)
                              filtered.accel[0], filtered.accel[1], filtered.accel[2], dt_att);
 #endif
         }
-        if(Micros() - imu_t0 >= IMU_TIMEOUT_US) {
+        if (Micros() - imu_t0 >= IMU_TIMEOUT_US) {
+            imu_t0 = Micros();
             imu.recovery_stage++;
-        }
-        if(imu.recovery_stage == 1){
-            icm45686_recovery_stage_1(&imu);
+            if (imu.recovery_stage == 1) {
+                icm45686_recovery_stage_1(&imu);
+            }
         }
         attitude.roll  = Mahony_GetRoll(&mahony);
         attitude.pitch = Mahony_GetPitch(&mahony);
@@ -234,7 +246,7 @@ int main(void)
 
 void HAL_GPIO_EXTI_Rising_Callback(uint16_t GPIO_Pin)
 {
-    if (GPIO_Pin == GPIO_PIN_0) icm45686_on_drdy(&imu);
+    if (GPIO_Pin == IMU_INT1_PIN) icm45686_on_drdy(&imu);
 }
 void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
 {
@@ -247,6 +259,15 @@ void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi)
 
 void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
+#if defined(USE_MAG) && !MAG_SHARES_I2C1
+    if (hi2c == &MAG_I2C_HANDLE) {
+        if (QMC5883L_OnRxCplt(&mag, hi2c)) {
+            mag_busy = 0;
+            mag_new  = 1;
+        }
+        return;
+    }
+#endif
 #if defined(USE_MAG) || defined(USE_BARO)
     if (hi2c != &hi2c1) return;
     i2c1_owner_t owner = i2c1_owner;
@@ -257,7 +278,7 @@ void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
         return;
     }
 #endif
-#ifdef USE_MAG
+#if defined(USE_MAG) && MAG_SHARES_I2C1
     if (owner == I2C1_OWNER_MAG && QMC5883L_OnRxCplt(&mag, hi2c)) {
         mag_busy = 0;
         mag_new  = 1;
@@ -271,6 +292,13 @@ void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
 
 void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)
 {
+#if defined(USE_MAG) && !MAG_SHARES_I2C1
+    if (hi2c == &MAG_I2C_HANDLE) {
+        mag_busy = 0;
+        mag_err++;
+        return;
+    }
+#endif
 #if defined(USE_MAG) || defined(USE_BARO)
     if (hi2c != &hi2c1) return;
     i2c1_owner_t owner = i2c1_owner;
@@ -281,7 +309,7 @@ void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)
         return;
     }
 #endif
-#ifdef USE_MAG
+#if defined(USE_MAG) && MAG_SHARES_I2C1
     if (owner == I2C1_OWNER_MAG) {
         mag_busy = 0;
         mag_err++;
@@ -293,9 +321,17 @@ void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)
 #endif
 }
 
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
+{
+    if (huart == &huart_rc) {
+        CRSF_UART_RxEventCallback(size);
+    }
 #ifdef USE_GPS
-void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size) { GPS_OnRxEvent(huart, size); }
+    else if (huart == &huart_gps) {
+        GPS_OnRxEvent(huart, size);
+    }
 #endif
+}
 
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 {
@@ -304,17 +340,22 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
-    mavlink_on_tx_error(&mav, huart);
+    if (huart == &huart_rc) {
+        CRSF_UART_ErrorCallback();
+    } else if (huart == &huart_telem) {
+        mavlink_on_tx_error(&mav, huart);
+    }
 #ifdef USE_GPS
-    GPS_OnError(huart);
+    else if (huart == &huart_gps) {
+        GPS_OnError(huart);
+    }
 #endif
 }
 void Error_Handler(void)
 {
-    __disable_irq();
     while (1)
-    {  
-        HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_2);
+    {
+        HAL_GPIO_TogglePin(STATUS_LED_PORT, STATUS_LED_PIN);
         HAL_Delay(100);
     }
 }

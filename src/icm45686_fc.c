@@ -167,6 +167,7 @@ static inline void cache_invalidate(void *addr, int32_t len)
 void icm45686_default_config(icm45686_config_t *cfg)
 {
 	memset(cfg, 0, sizeof(*cfg));
+	cfg->int1_irqn          = EXTI0_IRQn;
 	cfg->spi_prescaler_init = SPI_BAUDRATEPRESCALER_128;
 	cfg->spi_prescaler_run  = SPI_BAUDRATEPRESCALER_8;
 
@@ -545,8 +546,8 @@ void icm45686_recovery_stage_1(icm45686_t *imu)
 		icm45686_stop(imu);
 		icm45686_start(imu);
 	}else if(imu->dma_busy == false && imu->fifo_state == FIFO_IDLE){
-		HAL_NVIC_DisableIRQ(EXTI0_IRQn);
+		HAL_NVIC_DisableIRQ(imu->cfg.int1_irqn);
 		icm45686_on_drdy(imu);
-		HAL_NVIC_EnableIRQ(EXTI0_IRQn);
+		HAL_NVIC_EnableIRQ(imu->cfg.int1_irqn);
 	}
 }

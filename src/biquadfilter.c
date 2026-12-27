@@ -40,7 +40,7 @@ void Biquad_LowPassSetup(Biquad *filter, float fc_hz, float Q, float fs_hz){
 }
 
 void Biquad_NotchSetup(Biquad *filter, float fc_hz, float Q, float fs_hz){
-    float omega_0 = 2.0 * atanf(M_PI_F * fc_hz / fs_hz);
+    float omega_0 = M_2PI_F * fc_hz / fs_hz;
     float alpha = sinf(omega_0)/(2.0f * Q);
     float c_omega0 = cosf(omega_0);
     float a0 = 1.0f + alpha;

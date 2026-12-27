@@ -68,6 +68,7 @@ typedef struct {
 	SPI_HandleTypeDef *hspi;
 	GPIO_TypeDef *     cs_port;
 	uint16_t           cs_pin;
+	IRQn_Type          int1_irqn;          /* EXTI IRQ của INT1 (mặc định EXTI0_IRQn) */
 	uint32_t           spi_prescaler_init; /* <= ~1 MHz khi cấu hình */
 	uint32_t           spi_prescaler_run;  /* <= 24 MHz khi đọc dữ liệu */
 
