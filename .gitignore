@@ -13,3 +13,11 @@ build/
 *.kicad_pcb-bak
 *.kicad_sch-bak
 fp-info-cache
+
+# Python simulation virtual environment
+sim/.venv/
+__pycache__/
+*.pyc
+
+# LibreOffice lock files
+.~lock.*#

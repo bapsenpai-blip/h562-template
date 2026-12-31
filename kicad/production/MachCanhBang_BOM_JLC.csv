@@ -1,0 +1,29 @@
+Comment,Designator,Footprint,Price,Shopee
+100n,"C1,C2,C4,C5,C6,C7",C_0603_1608Metric,"9,000 ?",https://shopee.vn/T%E1%BB%A5-d%C3%A1n-0603-SMD-(10-con)-c%C3%A1c-tr%E1%BB%8B-s%E1%BB%91-1nF~10uF-i.85716713.2189388494?extraParams=%7B%22display_model_id%22%3A4100879982%2C%22model_selection_logic%22%3A3%7D&image_ids=d0fdae7238d4f778abf8ae27cd8fa5dc
+100u/16V,C3,CP_Elec_6.3x7.7,"12,000 ?",https://shopee.vn/T%E1%BB%A5-nh%C3%B4m-t%E1%BB%A5-h%C3%B3a-ch%C3%A2n-d%C3%A1n-10V-16V-SMD-c%C3%A1c-tr%E1%BB%8B-s%E1%BB%91-%C4%91i%E1%BB%87n-dung-22uf-33uf-100uf-220uf-470uf-680uf-1000uF-i.85716713.2330618937?extraParams=%7B%22display_model_id%22%3A4658863773%2C%22model_selection_logic%22%3A3%7D&image_ids=e71d8ab5bd8ff8e3242b4ca3c1c698ba
+SS34,D1,D_SMA,,
+SMAJ5.0A,D2,D_SMA,"17,000 ?",https://shopee.vn/5-mi%E1%BA%BFng-SMAJ5.0A-AE-DO-214AC-i.354017206.58018159422?extraParams=%7B%22display_model_id%22%3A371534139428%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-825bd-mtcme68xbkzu47
+LED,"D3,D4,D5,D6,D7,D8",LED_0603_1608Metric,"20,000 ?",https://shopee.vn/COMBO-10-Chi%E1%BA%BFc-LED-D%C3%A1n-0603-Nhi%E1%BB%81u-M%C3%A0u-i.876851560.19485860863?extraParams=%7B%22display_model_id%22%3A214705716656%2C%22model_selection_logic%22%3A3%7D&image_ids=vn-11134207-7r98o-lnh80w6o03ned1
+1.5A,F1,Fuse_1812_4532Metric,"9,900 ?",https://shopee.vn/C%E1%BA%A7u-ch%C3%AC-t%E1%BB%B1-ph%E1%BB%A5c-h%E1%BB%93i-SMD-1206-1812-ch%C3%A2n-h%C3%A0n-d%C3%A1n-i.85716713.2305520674?extraParams=%7B%22display_model_id%22%3A132345665669%2C%22model_selection_logic%22%3A3%7D&image_ids=2a9074ef05e74e7fae9b6eb6675ef466
+BUCK_5V_IN,J1,JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,"12,000 ?",https://shopee.vn/-L%E1%BA%ADp-Tr%C3%ACnh-Nh%C3%BAng-A-Z-Combo-Jack-C%E1%BA%AFm-%C4%90%E1%BA%A7u-XH2.54-2P-3P-4P-5P-6P-7P-8P-i.107147748.19681180300?extraParams=%7B%22display_model_id%22%3A231735814950%2C%22model_selection_logic%22%3A3%7D&image_ids=vn-11134207-7r98o-lobamuwduumj28
+BATT_SENSE,J2,JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,"16,000 ?",https://shopee.vn/-L%E1%BA%ADp-Tr%C3%ACnh-Nh%C3%BAng-A-Z-Combo-Jack-C%E1%BA%AFm-%C4%90%E1%BA%A7u-XH2.54-2P-3P-4P-5P-6P-7P-8P-i.107147748.19681180300?extraParams=%7B%22display_model_id%22%3A231735814950%2C%22model_selection_logic%22%3A3%7D&image_ids=vn-11134207-7r98o-lobamuwduumj28
+TO_SERVO_PDB,J3,PinHeader_1x08_P2.54mm_Vertical,,
+ESC,J4,PinHeader_1x03_P2.54mm_Vertical,,
+GPS_COMPASS,J5,JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical,,
+TELEM,J6,JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,,
+RC_RX,J7,JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,,
+AIRSPEED_I2C,J8,JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,,
+AUX_UART,J9,JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,,
+BUZZER,J11,PinHeader_1x02_P2.54mm_Vertical,,
+2N7002,Q1,SOT-23,"10,000 ?",https://shopee.vn/Mosfet-SOT23-SI2301-SI2302-AO3415-AO3401-AO3402-2N7002-i.134796651.23022193659?extraParams=%7B%22display_model_id%22%3A220882323615%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-23020-4mg649z8g8mva0
+0R,R1,R_0603_1608Metric,"9,900 ?",https://shopee.vn/Tr%E1%BB%9F-d%C3%A1n-SMD-0603-5-(50-con)-t%E1%BB%AB-0R~560R-i.85716713.2141548506?extraParams=%7B%22display_model_id%22%3A3961412261%2C%22model_selection_logic%22%3A3%7D&image_ids=13a18db7f818f8739ed833df1abc8560
+10k,"R2,R13,R20",R_0603_1608Metric,"15,000 ?",https://shopee.vn/%C4%90i%E1%BB%87n-tr%E1%BB%9F-d%C3%A1n-0603-10K-1-16W-1-ch%E1%BA%A5t-l%C6%B0%E1%BB%A3ng-t%E1%BB%91t-(d%C3%A2y-50-chi%E1%BA%BFc)-i.498850430.15090507788?extraParams=%7B%22display_model_id%22%3A145322818776%2C%22model_selection_logic%22%3A3%7D&image_ids=5d478a255abeddc0239ad67dc8b6d583
+1k,"R3,R4",R_0603_1608Metric,"6,000 ?",https://shopee.vn/(100-chi%E1%BA%BFc)-0603-%C4%90i%E1%BB%87n-tr%E1%BB%9F-SMD-1K-~-10M-5-1-10W-1.5K-2.2K-4.7K-6.8K-10K-33K-47K-51K-68K-100K-470K-510K-680K-1M-2.4M-Ohm-Kh%C3%A1ng-i.1834388203.45016473349?extraParams=%7B%22display_model_id%22%3A186425783023%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-825ai-ms6rxweeff2a80
+100,"R5,R6,R7,R8,R9,R10,R11",R_0603_1608Metric,"9,900 ?",https://shopee.vn/Tr%E1%BB%9F-d%C3%A1n-SMD-0603-5-(50-con)-t%E1%BB%AB-0R~560R-i.85716713.2141548506?extraParams=%7B%22display_model_id%22%3A3961412261%2C%22model_selection_logic%22%3A3%7D&image_ids=13a18db7f818f8739ed833df1abc8560
+20k,R12,R_0603_1608Metric,"6,000 ?",https://shopee.vn/(100-chi%E1%BA%BFc)-0603-%C4%90i%E1%BB%87n-tr%E1%BB%9F-SMD-1K-~-10M-5-1-10W-1.5K-2.2K-4.7K-6.8K-10K-33K-47K-51K-68K-100K-470K-510K-680K-1M-2.4M-Ohm-Kh%C3%A1ng-i.1834388203.45016473349?extraParams=%7B%22display_model_id%22%3A186425783023%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-825ai-ms6rxweeff2a80
+2.2k,"R16,R17",R_0603_1608Metric,"6,000 ?",https://shopee.vn/(100-chi%E1%BA%BFc)-0603-%C4%90i%E1%BB%87n-tr%E1%BB%9F-SMD-1K-~-10M-5-1-10W-1.5K-2.2K-4.7K-6.8K-10K-33K-47K-51K-68K-100K-470K-510K-680K-1M-2.4M-Ohm-Kh%C3%A1ng-i.1834388203.45016473349?extraParams=%7B%22display_model_id%22%3A186425783023%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-825ai-ms6rxweeff2a80
+1kR,"R18,R19,R21,R22,R23,R24",R_0603_1608Metric,,
+GY-601N1,U1,GY-601N1,,
+WeAct_STM32H5xxVxT6_CoreBoard,U2,WeAct_STM32H5xxVxT6_CoreBoard,,
+BMP388_CJMCU-390,U3,BMP388_CJMCU-390,,
+,,T?ng ti?n:,"158,700 ?",

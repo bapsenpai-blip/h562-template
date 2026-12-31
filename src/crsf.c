@@ -77,19 +77,17 @@ void CRSF_ProcessBuffer(const uint8_t *buf, uint16_t len){
             continue;
         }
         uint8_t rx_crc = buf[idx + total_package_size - 1];
-        uint8_t calc_crc = crsf_crc8(&buf[idx + 2], (uint8_t)(frame_len - 1u));
+        uint8_t calc_crc = crsf_crc8(&buf[idx + 2], frame_len + 1);
         if (rx_crc == calc_crc){
             uint8_t frame_type = buf[idx + 2];
             const uint8_t *payload = &buf[idx + 3];
             switch (frame_type){
                 case CRSF_RC_CHANNELS:
-                    if (frame_len >= 24u) {
-                        crsf_unpack_rc_channels(payload);
-                        crsf_data.last_frame_tick = HAL_GetTick();
-                    }
+                    if(frame_len >= 24) crsf_unpack_rc_channels(payload);
+                    crsf_data.last_frame_tick = HAL_GetTick();
                     break;
                 case CRSF_LINK_STATISTICS:
-                    if (frame_len >= 12u) crsf_unpack_link_stats(payload);
+                    if(frame_len >= 12) crsf_unpack_link_stats(payload);
                     break;
                 default:
                     break;
@@ -102,8 +100,7 @@ void CRSF_ProcessBuffer(const uint8_t *buf, uint16_t len){
 }
 
 void CRSF_Init(void){
-    __HAL_UART_CLEAR_OREFLAG(&huart_rc);
-    HAL_UARTEx_ReceiveToIdle_DMA(&huart_rc, rx_dma_buf, sizeof(rx_dma_buf));
+    HAL_UARTEx_ReceiveToIdle_DMA(&huart_rc, rx_dma_buf, CRSF_MAX_FRAME_SIZE);
     __HAL_DMA_DISABLE_IT(huart_rc.hdmarx, DMA_IT_HT);
 }
 
@@ -119,28 +116,17 @@ void CRSF_UART_ErrorCallback(void){
     __HAL_DMA_DISABLE_IT(huart_rc.hdmarx, DMA_IT_HT);
 }
 
-uint16_t CRSF_RawToPWM_us(uint16_t raw){
+uint16_t CRSF_RawToPWM_us(uint16_t raw){ /* map to 1000-2000us */
     if(raw < CRSF_RC_MIN) raw = CRSF_RC_MIN;
     if(raw > CRSF_RC_MAX) raw = CRSF_RC_MAX;
-    return (uint16_t)(((raw - CRSF_RC_MIN) * 1000u) / (CRSF_RC_MAX - CRSF_RC_MIN) + 1000u);
+    return (uint16_t)(((raw - CRSF_RC_MIN) * 1000) / (CRSF_RC_MAX - CRSF_RC_MIN) + 1000);
 }
 
-float CRSF_RawToNorm(uint16_t raw){
-    if (raw < CRSF_RC_MIN) raw = CRSF_RC_MIN;
-    if (raw > CRSF_RC_MAX) raw = CRSF_RC_MAX;
-    float half_span = 0.5f * (float)(CRSF_RC_MAX - CRSF_RC_MIN);
-    float v = ((float)raw - (float)CRSF_RC_MID) / half_span;
-    if (v >  1.0f) v =  1.0f;
-    if (v < -1.0f) v = -1.0f;
-    return v;
+float CRSF_RawToNorm(uint16_t raw){ /* map to -1.0 to 1.0 */
+    if(raw < CRSF_RC_MIN) raw = CRSF_RC_MIN;
+    if(raw > CRSF_RC_MAX) raw = CRSF_RC_MAX;
+    return (float)(((raw - CRSF_RC_MIN) * 2000.0f) / (CRSF_RC_MAX - CRSF_RC_MIN) - 1000.0f) / 1000.0f;
 }
-
-float CRSF_RawToThrottle(uint16_t raw){
-    if (raw <= CRSF_RC_MIN) return 0.0f;
-    if (raw >= CRSF_RC_MAX) return 1.0f;
-    return (float)(raw - CRSF_RC_MIN) / (float)(CRSF_RC_MAX - CRSF_RC_MIN);
-}
-
 bool CRSF_IsAlive(void){
     return (crsf_data.last_frame_tick != 0) && ((HAL_GetTick() - crsf_data.last_frame_tick) < CRSF_TIMEOUT_MS);
 }

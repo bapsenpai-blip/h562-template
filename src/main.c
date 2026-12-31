@@ -321,16 +321,17 @@ void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)
 #endif
 }
 
-void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
-{
-    if (huart == &huart_rc) {
+
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size) { 
+#ifdef USE_GPS
+    if (huart == &huart_gps){
+        GPS_OnRxEvent(huart, size); }
+#endif
+    if (huart == &huart_telem) {
+        mavlink_on_rx_event(&mav, huart, size);
+    } else if (huart == &huart_rc) {
         CRSF_UART_RxEventCallback(size);
     }
-#ifdef USE_GPS
-    else if (huart == &huart_gps) {
-        GPS_OnRxEvent(huart, size);
-    }
-#endif
 }
 
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
@@ -340,15 +341,9 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
-    if (huart == &huart_rc) {
-        CRSF_UART_ErrorCallback();
-    } else if (huart == &huart_telem) {
-        mavlink_on_tx_error(&mav, huart);
-    }
+    mavlink_on_tx_error(&mav, huart);
 #ifdef USE_GPS
-    else if (huart == &huart_gps) {
-        GPS_OnError(huart);
-    }
+    GPS_OnError(huart);
 #endif
 }
 void Error_Handler(void)

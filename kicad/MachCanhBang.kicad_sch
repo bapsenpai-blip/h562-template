@@ -6037,16 +6037,6 @@
 		)
 		(uuid "0623a66f-a566-4ff1-86d8-d6836647c2b9")
 	)
-	(label "I2C1_SCL"
-		(at 337.82 119.38 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "07f3acb3-4f95-48b6-a23d-dc2f43b80ea2")
-	)
 	(label "S5_OUT"
 		(at 248.92 157.48 180)
 		(effects
@@ -6917,16 +6907,6 @@
 		)
 		(uuid "8b9ddee6-8097-469a-8243-18e014d4c518")
 	)
-	(label "+3V3"
-		(at 345.44 119.38 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "8c132a04-a7e5-4775-bf37-b6de8e58672d")
-	)
 	(label "VBAT_IN"
 		(at 254 57.15 180)
 		(effects
@@ -7056,16 +7036,6 @@
 			(justify right bottom)
 		)
 		(uuid "9a47aa4e-7c61-4c62-94ef-7bc9f006d17f")
-	)
-	(label "I2C1_SDA"
-		(at 361.95 119.38 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "9b3e3ef7-ad51-43c0-abb3-87373e65ad31")
 	)
 	(label "VSERVO_ADC"
 		(at 62.23 44.45 180)
@@ -7456,16 +7426,6 @@
 			(justify right bottom)
 		)
 		(uuid "dcec00fd-2e62-40e9-ba99-915d1bbedb40")
-	)
-	(label "+3V3"
-		(at 369.57 119.38 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "de0e8e68-244f-48da-9666-d6acbaf9a2a4")
 	)
 	(label "IMU_MOSI"
 		(at 62.23 69.85 180)
@@ -8119,7 +8079,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
 			(at 226.06 219.71 0)
 			(hide yes)
 			(show_name no)
@@ -8882,7 +8842,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
 			(at 269.24 218.44 0)
 			(hide yes)
 			(show_name no)
@@ -9413,86 +9373,6 @@
 			(project "MachCanhBang"
 				(path "/ad77d02e-89a0-41ac-ba73-f28e63bcf61c"
 					(reference "D5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 365.76 119.38 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "58c5b99c-2fc8-4b24-a1d6-81973985544f")
-		(property "Reference" "R15"
-			(at 365.76 116.58 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "2.2k"
-			(at 365.76 122.38 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 365.76 119.38 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 365.76 119.38 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 365.76 119.38 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f27915a7-0d57-4671-bb00-686d0003c3bd")
-		)
-		(pin "2"
-			(uuid "e4ee16a3-aa41-444f-8ce8-a33127058685")
-		)
-		(instances
-			(project "MachCanhBang"
-				(path "/ad77d02e-89a0-41ac-ba73-f28e63bcf61c"
-					(reference "R15")
 					(unit 1)
 				)
 			)
@@ -10521,7 +10401,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
 			(at 269.24 260.35 0)
 			(hide yes)
 			(show_name no)
@@ -10688,7 +10568,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
 			(at 187.96 219.71 0)
 			(hide yes)
 			(show_name no)
@@ -11318,86 +11198,6 @@
 			(project "MachCanhBang"
 				(path "/ad77d02e-89a0-41ac-ba73-f28e63bcf61c"
 					(reference "U3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 341.63 119.38 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "b4982644-73a5-4095-858d-ffe6aa6a3cd7")
-		(property "Reference" "R14"
-			(at 341.63 116.58 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "2.2k"
-			(at 341.63 122.38 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 341.63 119.38 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 341.63 119.38 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 341.63 119.38 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ec387e3b-5f3f-4f20-aea4-4a9b9e26abbe")
-		)
-		(pin "2"
-			(uuid "1fb6704b-7cab-49cc-b690-dee6bff82040")
-		)
-		(instances
-			(project "MachCanhBang"
-				(path "/ad77d02e-89a0-41ac-ba73-f28e63bcf61c"
-					(reference "R14")
 					(unit 1)
 				)
 			)
@@ -12299,7 +12099,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical"
 			(at 187.96 254 0)
 			(hide yes)
 			(show_name no)
